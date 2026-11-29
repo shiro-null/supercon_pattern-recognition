@@ -1,3 +1,6 @@
+Chép nguyên cục này thả vô file `README.md` ở thư mục gốc `chemical_train` của mày là bao uy tín lúc nộp bài lẫn lúc thầy hỏi vặn vụ phần cứng luôn:
+
+
 # Hệ Thống Nhận Dạng Mẫu Họ Vật Liệu Siêu Dẫn & Dự Đoán Nhiệt Độ Tới Hạn ($T_c$)
 
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
@@ -29,6 +32,7 @@ Việc khám phá và phân loại vật liệu siêu dẫn từ công thức h�
 
 Mô hình kết hợp đồng thời biểu diễn tương tác vi mô giữa từng cặp nguyên tố và thống kê hóa lý vĩ mô của toàn bộ hợp chất:
 
+```text
 Công thức hóa học + Biến pha tạp (x, y, z, δ) + Áp suất P (GPa)
        │
        ├──► [Luồng 1: Element Transformer Encoder (Vi mô)]
@@ -45,6 +49,8 @@ Công thức hóa học + Biến pha tạp (x, y, z, δ) + Áp suất P (GPa)
        │  (Điều chế theo log(1 + P_GPa) với lớp chiếu khởi tạo bằng 0 để bảo toàn trạng thái 0 GPa)
        ├──► Nhánh 1 (Multi-Label Classification): Xác suất 12 họ siêu dẫn (BCEWithLogitsLoss + OOF Thresholds)
        └──► Nhánh 2 (Regression Head): Hồi quy log(1 + Tc) ──► Nhiệt độ tới hạn Tc (Kelvin)
+
+```
 
 ### Danh mục 12 họ vật liệu siêu dẫn được nhận dạng
 
@@ -87,6 +93,7 @@ Tất cả các mô hình dưới đây đều được đánh giá trên cùng 
 
 Hệ thống được thiết kế tách biệt hoàn toàn giữa tầng tính toán học sâu (Backend) và tầng tương tác trực quan (Frontend) thông qua giao thức HTTP REST:
 
+```text
 chemical_train/
 ├── data/
 │   └── final_data/
@@ -106,6 +113,8 @@ chemical_train/
 └── project_2_frontend_ui/                            # [PROJECT 2] Giao diện người dùng Streamlit
     ├── requirements.txt
     └── streamlit_application.py                      # Ứng dụng web trực quan hóa & sàng lọc hàng loạt
+
+```
 
 ### Đặc tả các Endpoint của Project 1 (`FastAPI Backend`)
 
