@@ -15,7 +15,7 @@
 
 Việc khám phá và phân loại vật liệu siêu dẫn từ công thức hóa học đối mặt với ba thách thức đặc thù của bài toán nhận dạng mẫu trong khoa học vật liệu:
 1. **Tính bất biến hoán vị và tỷ lượng liên tục:** Một hợp chất hóa học là một tập hợp không có thứ tự các nguyên tố kèm tỷ lệ mol thực (bao gồm cả các hệ pha tạp biến thiên như $\text{LaFeAsO}_{1-x}\text{F}_x$).
-2. **Đa nhãn chồng lấn & Phụ thuộc áp suất điều chế:** Một vật liệu có thể đồng thời mang đặc trưng của nhiều họ cấu trúc (ví dụ: *Oxides* và *Cuprates*), trong khi nhiệt độ tới hạn $T_c$ biến thiên mạnh theo áp suất thí nghiệm $P$ (tính bằng $\text{GPa}$, đặc biệt với nhóm *Hydrides* như $\text{H}_3\text{S}$ hay $\text{LaH}_{10}$).
+2. **Đa nhãn chồng lấn & Phụ thuộc áp suất điều chế:** Một vật liệu có thể đồng thời mang đặc trưng của nhiều họ cấu trúc (ví dụ: *Oxides* và *Cuprates*), trong khi nhiệt độ tới hạn $T_c$ biến thiên mạnh theo áp suất thí nghiệm $P$ (tính bằng $\text{GPa}$, đặc biệt với nhóm *Hydrides* như H<sub>3</sub>S hay LaH<sub>10</sub>).
 3. **Rò rỉ dữ liệu theo nhóm công thức (Formula-Level Data Leakage):** Dữ liệu thực nghiệm NIMS SuperCon2 chứa nhiều phép đo lặp lại trên cùng một hệ vật liệu ở các mức pha tạp hoặc áp suất khác nhau. Nếu chia tập ngẫu nhiên theo dòng bản ghi, mô hình sẽ học vẹt công thức thay vì học quy luật hóa lý.
 
 **Giải pháp của hệ thống:**
