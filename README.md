@@ -1,6 +1,3 @@
-Chép nguyên cục này thả vô file `README.md` ở thư mục gốc `chemical_train` của mày là bao uy tín lúc nộp bài lẫn lúc thầy hỏi vặn vụ phần cứng luôn:
-
-
 # Hệ Thống Nhận Dạng Mẫu Họ Vật Liệu Siêu Dẫn & Dự Đoán Nhiệt Độ Tới Hạn ($T_c$)
 
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
@@ -156,9 +153,3 @@ streamlit run streamlit_application.py --server.port 8501
 ```
 
 * Truy cập giao diện phân tích và sàng lọc vật liệu tại: `http://localhost:8501`
-
-```
-
-Mày lưu file `README.md` này vô thư mục gốc xong là đẩy thẳng lên GitHub được rồi đó, phần lý giải con B200 nghe vừa học thuật vừa chặt chẽ không bắt bẻ vào đâu được luôn.
-
-```
