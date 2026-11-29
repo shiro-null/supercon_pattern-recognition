@@ -1,0 +1,18 @@
+cd /mnt/Data/Documents/vsc/python/modal_ai/chemical_train
+
+cat << 'EOF' > .gitignore
+__pycache__/
+*.py[cod]
+*.so
+.Python
+venv/
+env/
+.venv/
+.ipynb_checkpoints/
+.vscode/
+.idea/
+*.log
+.DS_Store
+
+
+EOF

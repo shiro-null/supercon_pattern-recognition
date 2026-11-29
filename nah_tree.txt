@@ -1,0 +1,43 @@
+.
+├── data
+│   ├── final_data
+│   │   ├── audit_cleaned_datasets.png
+│   │   ├── csv
+│   │   │   ├── finetune_nims_cleaned_raw.csv
+│   │   │   └── pretrain_dft_cleaned_nims.csv
+│   │   ├── modal_outputs
+│   │   │   ├── ablation_oof_results.pt
+│   │   │   ├── finetuned_5fold_full_dual_stream.pt
+│   │   │   ├── full_dual_stream_oof_results.pt
+│   │   │   ├── pretrained_backbone_b200.pt
+│   │   │   └── pretrain_history.pt
+│   │   └── pt
+│   │       ├── finetune_nims.pt
+│   │       └── pretrain_dft_raw.pt
+│   ├── Materials Project
+│   │   └── raw_materials_data.csv
+│   └── nims
+│       └── supercon2_v22.12.03.csv
+├── nah_tree.txt
+├── road_map
+│   ├── post-preprocessing results.md
+│   ├── preprocesing.md
+│   └── train_hammer.md
+└── src
+    ├── eda_check_preprocess.ipynb
+    ├── eda.ipynb
+    ├── eda_two_stage_overview.png
+    ├── fun_test.ipynb
+    ├── preprocess.ipynb
+    └── train
+        ├── 00_run_all_pipeline.ipynb
+        ├── 01_pretrain_b200.ipynb
+        ├── 02_finetune_5fold_b200.ipynb
+        ├── 03_ablation_study_b200.ipynb
+        ├── 04_evaluation_and_plots_local.ipynb
+        ├── __pycache__
+        │   └── superconductor_architecture.cpython-312.pyc
+        ├── superconductor_architecture.py
+        └── test_local_dry_run.py
+
+12 directories, 29 files
