@@ -11,8 +11,10 @@ from modal_budget_guard import (
 )
 from superconductor_architecture import (
     DualStreamSuperconductorNetwork,
+    build_optimizer_parameter_groups,
     compute_formula_frequency_weights,
     compute_multitask_finetune_loss,
+    compute_pairwise_pressure_loss,
     create_masked_element_inputs,
     evaluate_superconductor_predictions,
     find_optimal_classification_thresholds,
@@ -21,8 +23,8 @@ from superconductor_architecture import (
 
 def run_complete_local_verification() -> None:
     """
-    Chạy kiểm thử toàn bộ luồng dữ liệu, kiến trúc mạng hai luồng, hàm mất mát,
-    bộ đánh giá F1 và bộ giám sát ngân sách ngay trên máy cục bộ với chi phí 0 USD.
+    Kiểm thử toàn bộ luồng dữ liệu V2, kiến trúc Gated FiLM, Pairwise Delta-P Loss,
+    gradient nhánh áp suất và bộ giám sát ngân sách trên máy cục bộ với chi phí 0 USD.
     """
     verification_start_timestamp = time.perf_counter()
 
@@ -39,12 +41,12 @@ def run_complete_local_verification() -> None:
         print("[1/6] Không phát hiện CUDA, chuyển sang chạy kiểm thử trên CPU.")
 
     project_root_directory = Path(__file__).resolve().parents[2]
-    pretrain_dataset_path = project_root_directory / "data/final_data/pt/pretrain_dft_raw.pt"
-    finetune_dataset_path = project_root_directory / "data/final_data/pt/finetune_nims.pt"
+    pretrain_dataset_path = project_root_directory / "data/final_data/v2/pt/pretrain_dft_v2.pt"
+    finetune_dataset_path = project_root_directory / "data/final_data/v2/pt/finetune_nims_v2.pt"
 
     if not pretrain_dataset_path.exists() or not finetune_dataset_path.exists():
         raise FileNotFoundError(
-            f"Không tìm thấy tệp dữ liệu .pt tại thư mục: {project_root_directory / 'data/final_data/pt'}"
+            f"Không tìm thấy tệp dữ liệu V2 tại: {project_root_directory / 'data/final_data/v2/pt'}"
         )
 
     pretrain_dictionary = torch.load(
@@ -58,12 +60,11 @@ def run_complete_local_verification() -> None:
         weights_only=False,
     )
     print(
-        f"[2/6] Đã nạp dữ liệu thành công | "
+        f"[2/6] Đã nạp dữ liệu V2 thành công | "
         f"Pretrain: {pretrain_dictionary['element_ids'].shape[0]} mẫu | "
         f"Finetune: {finetune_dictionary['element_ids'].shape[0]} mẫu"
     )
 
-    # Kiểm thử cả 3 chế độ kiến trúc dùng cho Pretrain, Finetune và Ablation Study
     architecture_modes_to_verify = [
         "full_dual_stream",
         "global_mlp_only",
@@ -87,7 +88,7 @@ def run_complete_local_verification() -> None:
         device=compute_device, dtype=torch.float32
     )
 
-    print("[3/6] Đang kiểm thử lan truyền tiến và ngược (Forward/Backward) giai đoạn Pretrain...")
+    print("[3/6] Đang kiểm thử lan truyền tiến và ngược giai đoạn Pretrain V2...")
     for current_architecture_mode in architecture_modes_to_verify:
         verification_model = DualStreamSuperconductorNetwork(
             hidden_dimension=256,
@@ -139,31 +140,41 @@ def run_complete_local_verification() -> None:
             torch.nn.utils.clip_grad_norm_(verification_model.parameters(), max_norm=1.0)
             optimizer.step()
 
-    print("[4/6] Đang kiểm thử giai đoạn Finetune đa nhiệm, trọng số tần suất và trích xuất Attention...")
-    finetune_element_ids = finetune_dictionary["element_ids"][:sample_batch_size].to(
-        device=compute_device, dtype=torch.long
-    )
-    finetune_element_fractions = finetune_dictionary["element_fractions"][:sample_batch_size].to(
+    print("[4/6] Đang kiểm thử Finetune V2, Gated FiLM, Pairwise Delta-P Loss và gradient áp suất...")
+    all_element_ids = finetune_dictionary["element_ids"].to(device=compute_device, dtype=torch.long)
+    all_element_fractions = finetune_dictionary["element_fractions"].to(
         device=compute_device, dtype=torch.float32
     )
-    finetune_padding_mask = finetune_dictionary["padding_mask"][:sample_batch_size].to(
-        device=compute_device, dtype=torch.bool
-    )
-    finetune_labels = finetune_dictionary["labels_multilabel"][:sample_batch_size].to(
+    all_padding_mask = finetune_dictionary["padding_mask"].to(device=compute_device, dtype=torch.bool)
+    all_labels = finetune_dictionary["labels_multilabel"].to(
         device=compute_device, dtype=torch.float32
     )
     class_positive_weights = finetune_dictionary["pos_weight"].to(
         device=compute_device, dtype=torch.float32
     )
-    finetune_log1p_tc = finetune_dictionary["log1p_tc"][:sample_batch_size].to(
-        device=compute_device, dtype=torch.float32
-    )
-    finetune_tc_valid_mask = finetune_dictionary["tc_valid_mask"][:sample_batch_size].to(
+    all_log1p_tc = finetune_dictionary["log1p_tc"].to(device=compute_device, dtype=torch.float32)
+    all_tc_pressure_safe_mask = finetune_dictionary["tc_pressure_safe_mask"].to(
         device=compute_device, dtype=torch.bool
     )
-    finetune_pressure_gpa = finetune_dictionary["applied_pressure_gpa"][:sample_batch_size].to(
+    all_pressure_gpa = finetune_dictionary["applied_pressure_gpa"].to(
         device=compute_device, dtype=torch.float32
     )
+    all_pressure_known_mask = finetune_dictionary["pressure_known_mask"].to(
+        device=compute_device, dtype=torch.bool
+    )
+
+    fold_zero_pairs = finetune_dictionary["training_multi_pressure_pairs_by_fold"]["fold_0"]
+    pair_batch_size = min(32, int(fold_zero_pairs["index_a"].shape[0]))
+    pair_index_a = fold_zero_pairs["index_a"][:pair_batch_size].to(
+        device=compute_device, dtype=torch.long
+    )
+    pair_index_b = fold_zero_pairs["index_b"][:pair_batch_size].to(
+        device=compute_device, dtype=torch.long
+    )
+    pair_weights = fold_zero_pairs["pair_weights"][:pair_batch_size].to(
+        device=compute_device, dtype=torch.float32
+    )
+
     sample_formulas = finetune_dictionary["canonical_formulas"][:sample_batch_size]
     sample_frequency_weights = compute_formula_frequency_weights(sample_formulas).to(compute_device)
 
@@ -174,8 +185,16 @@ def run_complete_local_verification() -> None:
         dropout_probability=0.20,
         architecture_mode="full_dual_stream",
     ).to(compute_device)
-    finetune_optimizer = torch.optim.AdamW(full_verification_model.parameters(), lr=4e-4)
 
+    parameter_groups = build_optimizer_parameter_groups(
+        model=full_verification_model,
+        base_learning_rate=4e-4,
+        weight_decay=1e-2,
+        pressure_learning_rate_multiplier=2.0,
+    )
+    finetune_optimizer = torch.optim.AdamW(parameter_groups)
+
+    pressure_gradient_norm = 0.0
     for _ in range(2):
         full_verification_model.train()
         finetune_optimizer.zero_grad(set_to_none=True)
@@ -185,41 +204,73 @@ def run_complete_local_verification() -> None:
             enabled=use_bfloat16_autocast,
         ):
             finetune_outputs = full_verification_model(
-                element_ids=finetune_element_ids,
-                element_fractions=finetune_element_fractions,
-                padding_mask=finetune_padding_mask,
+                element_ids=all_element_ids[:sample_batch_size],
+                element_fractions=all_element_fractions[:sample_batch_size],
+                padding_mask=all_padding_mask[:sample_batch_size],
                 element_properties_table=element_properties_table,
-                applied_pressure_gpa=finetune_pressure_gpa,
+                applied_pressure_gpa=all_pressure_gpa[:sample_batch_size],
+                pressure_known_mask=all_pressure_known_mask[:sample_batch_size],
                 return_attention_weights=True,
             )
-            total_finetune_loss, _, _ = compute_multitask_finetune_loss(
+            base_loss, _, _ = compute_multitask_finetune_loss(
                 superconductor_class_logits=finetune_outputs["superconductor_class_logits"],
                 predicted_log1p_tc=finetune_outputs["predicted_log1p_tc"],
-                target_multilabel=finetune_labels,
-                target_log1p_tc=finetune_log1p_tc,
-                tc_valid_mask=finetune_tc_valid_mask,
+                target_multilabel=all_labels[:sample_batch_size],
+                target_log1p_tc=all_log1p_tc[:sample_batch_size],
+                tc_valid_mask=all_tc_pressure_safe_mask[:sample_batch_size],
                 class_positive_weights=class_positive_weights,
                 sample_weights=sample_frequency_weights,
                 regression_loss_weight=0.35,
+                applied_pressure_gpa=all_pressure_gpa[:sample_batch_size],
+                pressure_known_mask=all_pressure_known_mask[:sample_batch_size],
+                pressure_importance_alpha=1.50,
             )
 
+            combined_pair_indices = torch.cat([pair_index_a, pair_index_b], dim=0)
+            pair_outputs = full_verification_model(
+                element_ids=all_element_ids[combined_pair_indices],
+                element_fractions=all_element_fractions[combined_pair_indices],
+                padding_mask=all_padding_mask[combined_pair_indices],
+                element_properties_table=element_properties_table,
+                applied_pressure_gpa=all_pressure_gpa[combined_pair_indices],
+                pressure_known_mask=all_pressure_known_mask[combined_pair_indices],
+            )
+            pairwise_loss = compute_pairwise_pressure_loss(
+                predicted_log1p_tc_first=pair_outputs["predicted_log1p_tc"][:pair_batch_size],
+                predicted_log1p_tc_second=pair_outputs["predicted_log1p_tc"][pair_batch_size:],
+                target_log1p_tc_first=all_log1p_tc[pair_index_a],
+                target_log1p_tc_second=all_log1p_tc[pair_index_b],
+                pair_weights=pair_weights,
+            )
+            total_finetune_loss = base_loss + 0.50 * pairwise_loss
+
         if torch.isnan(total_finetune_loss) or torch.isinf(total_finetune_loss):
-            raise RuntimeError("Phát hiện giá trị NaN/Inf trong giai đoạn Finetune.")
+            raise RuntimeError("Phát hiện giá trị NaN/Inf trong giai đoạn Finetune V2.")
 
         total_finetune_loss.backward()
+        pressure_gradient_norm = sum(
+            float(parameter.grad.norm().item())
+            for parameter in full_verification_model.pressure_conditioning_gate.parameters()
+            if parameter.grad is not None
+        )
         finetune_optimizer.step()
 
+    if pressure_gradient_norm <= 0.0:
+        raise RuntimeError("Gradient của khối điều chế áp suất Gated FiLM bằng 0.")
+
+    print(f"      -> Tổng chuẩn gradient nhánh Gated FiLM áp suất: {pressure_gradient_norm:.6f} (> 0 hợp lệ)")
     assert finetune_outputs["last_layer_attention_weights"].shape == (sample_batch_size, 8, 10, 10)
 
     print("[5/6] Đang kiểm thử bộ tìm ngưỡng tối ưu và tính điểm F1 (Record-level & Formula-level)...")
     full_verification_model.eval()
     with torch.no_grad():
         evaluation_outputs = full_verification_model(
-            element_ids=finetune_element_ids,
-            element_fractions=finetune_element_fractions,
-            padding_mask=finetune_padding_mask,
+            element_ids=all_element_ids[:sample_batch_size],
+            element_fractions=all_element_fractions[:sample_batch_size],
+            padding_mask=all_padding_mask[:sample_batch_size],
             element_properties_table=element_properties_table,
-            applied_pressure_gpa=finetune_pressure_gpa,
+            applied_pressure_gpa=all_pressure_gpa[:sample_batch_size],
+            pressure_known_mask=all_pressure_known_mask[:sample_batch_size],
         )
         predicted_probabilities = (
             torch.sigmoid(evaluation_outputs["superconductor_class_logits"])
@@ -231,14 +282,14 @@ def run_complete_local_verification() -> None:
 
     optimal_thresholds = find_optimal_classification_thresholds(
         validation_probabilities=predicted_probabilities,
-        validation_targets=finetune_labels.cpu().numpy(),
+        validation_targets=all_labels[:sample_batch_size].cpu().numpy(),
     )
     evaluation_metrics = evaluate_superconductor_predictions(
         predicted_probabilities=predicted_probabilities,
-        target_multilabel=finetune_labels.cpu().numpy(),
+        target_multilabel=all_labels[:sample_batch_size].cpu().numpy(),
         predicted_log1p_tc=predicted_log1p_tc,
-        target_log1p_tc=finetune_log1p_tc.cpu().numpy(),
-        tc_valid_mask=finetune_tc_valid_mask.cpu().numpy(),
+        target_log1p_tc=all_log1p_tc[:sample_batch_size].cpu().numpy(),
+        tc_valid_mask=all_tc_pressure_safe_mask[:sample_batch_size].cpu().numpy(),
         canonical_formulas=sample_formulas,
         classification_thresholds=optimal_thresholds,
     )
@@ -254,13 +305,13 @@ def run_complete_local_verification() -> None:
         safety_reserve_buffer_usd=1.00,
         ledger_file_path=temporary_ledger_path,
     )
-    budget_guard.manually_sync_spent_amount_from_dashboard(actual_dashboard_spent_usd=0.01)
+    budget_guard.manually_sync_spent_amount_from_dashboard(actual_dashboard_spent_usd=1.78)
 
     test_hardware_specification = ContainerHardwareSpecification(
-        gpu_specification="B300",
+        gpu_specification="B200",
         cpu_physical_cores=4.0,
         memory_gibibytes=16.0,
-        timeout_seconds=420,
+        timeout_seconds=540,
         scaledown_window_seconds=2,
     )
     cost_estimation = budget_guard.verify_budget_before_execution(
@@ -272,8 +323,8 @@ def run_complete_local_verification() -> None:
     elapsed_seconds = time.perf_counter() - verification_start_timestamp
     print(
         f"\nTHÀNH CÔNG 100% TRONG {elapsed_seconds:.2f} GIÂY (CHI PHÍ: $0.0000)!\n"
-        f"Chi phí kịch trần 1 phiên B300 (420s): ${cost_estimation.worst_case_total_cost_usd:.4f} USD | "
-        f"Sẵn sàng đẩy lên Modal!"
+        f"Chi phí kịch trần 1 phiên B200 (540s): ${cost_estimation.worst_case_total_cost_usd:.4f} USD | "
+        f"Sẵn sàng chạy dây chuyền V2 trên Modal!"
     )
 
 

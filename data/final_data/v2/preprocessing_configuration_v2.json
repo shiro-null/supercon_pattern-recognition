@@ -1,0 +1,17 @@
+{
+  "maximum_elements_per_compound": 10,
+  "maximum_physical_atomic_number": 94,
+  "maximum_valid_temperature_kelvin": 350.0,
+  "maximum_valid_pressure_gigapascals": 500.0,
+  "fallback_doping_value": 0.05,
+  "conflicting_label_resolution_policy": "majority_vote_per_formula",
+  "use_symmetric_logarithm_for_lattice_ratios": true,
+  "lattice_ratio_clip_lower_quantile": 0.005,
+  "lattice_ratio_clip_upper_quantile": 0.995,
+  "pretrain_lattice_scaling_strategy": "clipped_standard_scaler",
+  "number_of_cross_validation_folds": 5,
+  "fold_grouping_granularity": "canonical_formula",
+  "minimum_pressure_difference_for_pairs_gigapascals": 0.5,
+  "maximum_pairs_per_formula_per_fold": 60,
+  "random_seed": 42
+}

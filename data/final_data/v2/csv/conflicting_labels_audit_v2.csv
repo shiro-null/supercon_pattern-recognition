@@ -1,0 +1,319 @@
+canonical_formula,total_records,distinct_label_combinations,majority_combination_count,resolution_policy,resolved_classes
+O0.0476In0.9524,10,2,8,majority_vote_per_formula,Oxides
+H0.2000Li0.1900O0.2000Fe0.2100Se0.2000,26,2,22,majority_vote_per_formula,"Oxides, Chalcogenides, Iron-chalcogenides, Hydrides"
+Fe0.4937Se0.5063,114,2,72,majority_vote_per_formula,Alloys
+Fe0.5000Se0.5000,1128,2,1111,majority_vote_per_formula,"Chalcogenides, Iron-chalcogenides"
+O0.5714Sr0.2857Ru0.1429,310,2,309,majority_vote_per_formula,Oxides
+H0.9091La0.0909,84,2,82,majority_vote_per_formula,"Alloys, Hydrides"
+H0.7500S0.2500,124,2,122,majority_vote_per_formula,"Chalcogenides, Hydrides"
+B0.6667Mg0.3333,1661,2,1597,majority_vote_per_formula,"Alloys, Borides"
+Fe0.5128Se0.4872,41,2,35,majority_vote_per_formula,"Chalcogenides, Iron-chalcogenides"
+O0.2375F0.0125Fe0.2500As0.2500La0.2500,453,2,369,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides, Fluorides"
+O0.2500P0.2500Fe0.2500La0.2500,156,2,154,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides"
+O0.2500Fe0.2500As0.2500La0.2500,209,2,206,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides"
+O0.2375F0.0125Fe0.2500As0.2500Nd0.2500,15,2,14,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides, Fluorides"
+Cu0.0099Se0.5941Bi0.3960,40,2,36,majority_vote_per_formula,Chalcogenides
+K0.0800Fe0.4000As0.4000Ba0.1200,168,2,160,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+Li0.3333Fe0.3333As0.3333,232,2,231,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+Fe0.4000As0.4000Ba0.2000,186,2,177,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+O0.3333Fe0.3333As0.3333,52,2,44,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides"
+O0.2225F0.0275Fe0.2500As0.2500La0.2500,45,2,42,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides, Fluorides"
+N0.5000Nb0.5000,164,2,162,majority_vote_per_formula,Nitrides
+Se0.6000Bi0.4000,70,2,69,majority_vote_per_formula,Chalcogenides
+O0.3167F0.0167Fe0.3333As0.3333,67,2,46,majority_vote_per_formula,Alloys
+C0.9524Cs0.0476,32,2,30,majority_vote_per_formula,Carbides
+Fe0.3800Co0.0200As0.4000Ba0.2000,53,2,51,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+C0.1935Mg0.2016Ni0.6048,2,2,1,majority_vote_per_formula,Alloys
+O0.5385Cu0.2308Y0.0769Ba0.1538,109,2,104,majority_vote_per_formula,"Oxides, Cuprates"
+O0.5238Cu0.2381Y0.0794Ba0.1587,63,2,61,majority_vote_per_formula,"Oxides, Cuprates"
+Se0.6667Nb0.3333,101,2,94,majority_vote_per_formula,Chalcogenides
+Fe0.4000As0.4000Rb0.1000Eu0.1000,16,2,15,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+O0.2500P0.2500Ni0.2500La0.2500,22,2,21,majority_vote_per_formula,"Oxides, Pnictides"
+K0.0100Fe0.4000As0.4000Ba0.1900,170,2,160,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+Ca0.2395Fe0.2323As0.4311Pt0.0971,2,2,1,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+O0.6000Ba0.2000Bi0.2000,12,2,7,majority_vote_per_formula,Oxides
+Ca0.2439Fe0.2439As0.4390Pt0.0732,3,2,2,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+O0.5714Cu0.1429Sr0.0071La0.2786,102,2,95,majority_vote_per_formula,"Oxides, Cuprates"
+O0.5367Cu0.2317Y0.0772Ba0.1544,260,2,251,majority_vote_per_formula,"Oxides, Cuprates"
+Fe0.3721Se0.4566Rb0.1712,4,2,3,majority_vote_per_formula,"Chalcogenides, Iron-chalcogenides"
+Ca0.2000Fe0.4000As0.4000,59,2,58,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+Fe0.3333Se0.3333Te0.3333,5,2,3,majority_vote_per_formula,"Chalcogenides, Iron-chalcogenides"
+O0.6667Cu0.3333,13,2,12,majority_vote_per_formula,"Oxides, Cuprates"
+C0.2000S0.4000Ta0.4000,11,2,9,majority_vote_per_formula,"Chalcogenides, Carbides"
+Li0.3333B0.1667Pd0.5000,21,2,20,majority_vote_per_formula,"Alloys, Borides"
+O0.5816Cu0.2510Ba0.1674,5,2,4,majority_vote_per_formula,"Oxides, Cuprates"
+O0.6000Ti0.2000Sr0.2000,122,2,116,majority_vote_per_formula,Oxides
+O0.5200Cu0.2400Y0.0800Ba0.1600,58,2,55,majority_vote_per_formula,"Oxides, Cuprates"
+Fe0.4000As0.4000Sr0.2000,79,2,78,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+O0.2208Fe0.2597As0.2597Sm0.2597,43,2,41,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides"
+O0.2375F0.0125Fe0.2500As0.2500Sm0.2500,131,2,103,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides, Fluorides"
+O0.5745Cu0.1418La0.2837,68,2,67,majority_vote_per_formula,Alloys
+Pd0.3333Te0.6667,49,2,48,majority_vote_per_formula,Chalcogenides
+K0.0123Fe0.4938Se0.4938,31,2,26,majority_vote_per_formula,"Chalcogenides, Iron-chalcogenides"
+O0.7500Os0.2500,17,2,16,majority_vote_per_formula,Oxides
+B0.9231Zr0.0769,44,2,43,majority_vote_per_formula,"Alloys, Borides"
+O0.3333P0.3333La0.3333,2,2,1,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides"
+F1.0000,34,2,21,majority_vote_per_formula,Alloys
+O0.2125F0.0375Fe0.2500As0.2500Eu0.2500,6,2,5,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides, Fluorides"
+Ni0.4000As0.4000Ba0.2000,45,2,43,majority_vote_per_formula,Pnictides
+O0.5312Cu0.2344Y0.0781Ba0.1562,3,2,2,majority_vote_per_formula,"Oxides, Cuprates"
+O0.2250F0.0250Fe0.2500As0.2500La0.2500,28,2,26,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides, Fluorides"
+O0.0071Ca0.1418Cu0.2837Sr0.2837Bi0.2837,18,2,10,majority_vote_per_formula,"Oxides, Cuprates"
+K0.1000Ca0.1000Fe0.4000As0.4000,44,2,43,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+H0.6667S0.3333,67,2,64,majority_vote_per_formula,"Chalcogenides, Hydrides"
+O0.5455Cu0.0909Ba0.1818Tl0.1818,15,2,8,majority_vote_per_formula,Alloys
+K0.0125Fe0.4875Se0.5000,57,2,54,majority_vote_per_formula,"Chalcogenides, Iron-chalcogenides"
+C1.0000,196,3,172,majority_vote_per_formula,Carbides
+B0.3333C0.1667Y0.1667Pd0.3333,15,2,14,majority_vote_per_formula,"Borides, Carbides"
+B0.4000C0.2000Ni0.4000,10,2,9,majority_vote_per_formula,"Borides, Carbides"
+H0.2000Li0.1600O0.2000Fe0.2400Se0.2000,15,2,13,majority_vote_per_formula,"Oxides, Chalcogenides, Iron-chalcogenides, Hydrides"
+H0.2020Li0.1919O0.2020Fe0.2020Se0.2020,7,2,6,majority_vote_per_formula,"Oxides, Chalcogenides, Iron-chalcogenides, Hydrides"
+H0.6667Be0.3333,2,2,1,majority_vote_per_formula,"Alloys, Hydrides"
+O0.2250F0.0250Fe0.2500As0.2500Sm0.2500,29,2,25,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides, Fluorides"
+O0.5000P0.5000,8,2,6,majority_vote_per_formula,"Oxides, Pnictides"
+O0.0083Ca0.0083Cu0.4959Y0.1570Ba0.3306,2,2,1,majority_vote_per_formula,"Oxides, Cuprates"
+B1.0000,112,2,75,majority_vote_per_formula,"Alloys, Borides"
+O0.2125F0.0375Fe0.2500As0.2500Sm0.2500,35,2,28,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides, Fluorides"
+O0.3220Fe0.3390As0.3390,13,2,12,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides"
+O0.7407Na0.0123W0.2469,14,2,13,majority_vote_per_formula,Oxides
+B0.6667Ta0.3333,46,2,44,majority_vote_per_formula,"Alloys, Borides"
+Fe0.5000As0.5000,89,3,78,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+K0.1667Fe0.4167Se0.4167,34,2,33,majority_vote_per_formula,"Chalcogenides, Iron-chalcogenides"
+Fe1.0000,17,2,16,majority_vote_per_formula,Alloys
+O0.0083Cu0.4959Y0.1653Ba0.3306,52,2,41,majority_vote_per_formula,"Oxides, Cuprates"
+O0.2500Fe0.2500As0.2500Nd0.2500,8,2,7,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides"
+O0.3750P0.1250Sc0.1250Fe0.1250Sr0.2500,25,2,18,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides"
+O0.3750V0.1250Fe0.1250As0.1250Sr0.2500,44,2,42,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides"
+Fe0.5000Te0.5000,24,2,23,majority_vote_per_formula,"Chalcogenides, Iron-chalcogenides"
+Fe0.5000Se0.2500Te0.2500,93,2,88,majority_vote_per_formula,"Chalcogenides, Iron-chalcogenides"
+P1.0000,17,2,10,majority_vote_per_formula,Alloys
+Fe0.4878Se0.4878Te0.0244,2,2,1,majority_vote_per_formula,"Chalcogenides, Iron-chalcogenides"
+B0.1667Mg0.8333,9,2,7,majority_vote_per_formula,"Alloys, Borides"
+B0.1538Mg0.8462,13,2,10,majority_vote_per_formula,"Alloys, Borides"
+O0.5367Cu0.2317Y0.0734Ba0.1544Pr0.0039,7,2,5,majority_vote_per_formula,"Oxides, Cuprates"
+H1.0000,22,2,11,majority_vote_per_formula,Alloys
+K0.2000Fe0.4000As0.4000,147,2,143,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+Ti0.3333Se0.6667,8,2,5,majority_vote_per_formula,Chalcogenides
+Ca0.2405Fe0.2532As0.5063,7,2,4,majority_vote_per_formula,Alloys
+Te0.6000Bi0.4000,23,2,22,majority_vote_per_formula,Chalcogenides
+Cr0.5000As0.5000,29,2,27,majority_vote_per_formula,Pnictides
+O0.2500Fe0.2500As0.2500Gd0.2375Th0.0125,16,2,13,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides"
+Se1.0000,16,2,10,majority_vote_per_formula,Alloys
+S0.6667Mo0.3333,26,2,23,majority_vote_per_formula,Chalcogenides
+Ca0.2381Fe0.2381As0.4286Pt0.0952,7,2,4,majority_vote_per_formula,Alloys
+O0.5367Ca0.0039Cu0.2270Zn0.0046Y0.0734Ba0.1544,3,2,2,majority_vote_per_formula,"Oxides, Cuprates"
+O0.5367Ca0.0039Cu0.2317Y0.0734Ba0.1544,7,2,4,majority_vote_per_formula,"Oxides, Cuprates"
+O0.5714Cu0.1429Sr0.0171La0.2114Nd0.0571,14,2,13,majority_vote_per_formula,"Oxides, Cuprates"
+Fe0.5000Se0.0250Te0.4750,31,2,30,majority_vote_per_formula,"Chalcogenides, Iron-chalcogenides"
+B0.0476Nb0.9524,2,2,1,majority_vote_per_formula,Alloys
+O0.2375F0.0125Fe0.2500As0.2500Pr0.2500,12,2,8,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides, Fluorides"
+S1.0000,39,2,22,majority_vote_per_formula,Chalcogenides
+O0.5190Ca0.0006Cu0.3038Sr0.1766,4,2,3,majority_vote_per_formula,"Oxides, Cuprates"
+P0.1320Fe0.4000As0.2680Ba0.2000,6,2,5,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+P0.0200Fe0.4000As0.3800Eu0.2000,11,2,10,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+O0.2000F0.2000Fe0.2000As0.2000La0.2000,6,2,4,majority_vote_per_formula,Alloys
+P0.1400Fe0.4000As0.2600Sr0.2000,7,2,6,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+O0.6000Mn0.2000Sr0.0600La0.1400,6,2,5,majority_vote_per_formula,Oxides
+O0.1538P0.3077Ni0.3077La0.2308,6,2,5,majority_vote_per_formula,"Oxides, Pnictides"
+Te0.5941Tl0.0099Bi0.3960,2,2,1,majority_vote_per_formula,Alloys
+O0.2375F0.0125P0.2500Fe0.2500La0.2500,9,2,8,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides, Fluorides"
+K0.1000Fe0.4000As0.4000Eu0.1000,24,2,23,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+Fe0.3600Co0.0400As0.4000Ba0.2000,44,2,42,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+O0.6000Fe0.1000Sr0.2000Mo0.1000,9,2,7,majority_vote_per_formula,Oxides
+O0.6000Fe0.1000Sr0.2000Re0.1000,3,2,2,majority_vote_per_formula,Oxides
+Na0.3333Fe0.3083Co0.0250As0.3333,2,2,1,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+Ca0.2381Fe0.2321As0.4286Pt0.1012,12,2,10,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+Se0.6667Sn0.3333,8,2,7,majority_vote_per_formula,Chalcogenides
+O0.2405Fe0.2532As0.2532Nd0.2532,4,2,3,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides"
+Be0.2667B0.7333,15,2,13,majority_vote_per_formula,"Alloys, Borides"
+Na0.2000Fe0.4000As0.4000,7,2,6,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+Se0.6667Ta0.3333,9,2,8,majority_vote_per_formula,Chalcogenides
+O0.5000Ca0.1250Cu0.1875Ba0.1250Hg0.0625,15,2,14,majority_vote_per_formula,"Oxides, Cuprates"
+O0.5714Cu0.1429Ba0.0179La0.2679,11,2,9,majority_vote_per_formula,"Oxides, Cuprates"
+O1.0000,26,2,14,majority_vote_per_formula,Alloys
+Na0.3220Fe0.3390As0.3390,18,2,17,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+B0.4444Rh0.4444Er0.1111,25,2,23,majority_vote_per_formula,"Alloys, Borides"
+O0.7500W0.2500,9,2,8,majority_vote_per_formula,Oxides
+H0.0476S0.9524,2,2,1,majority_vote_per_formula,"Chalcogenides, Hydrides"
+H0.7500P0.2500,14,2,11,majority_vote_per_formula,"Pnictides, Hydrides"
+C0.8571Yb0.1429,28,2,27,majority_vote_per_formula,Carbides
+O0.5294Cu0.2353Y0.0784Ba0.1569,13,2,12,majority_vote_per_formula,"Oxides, Cuprates"
+Fe0.9524Se0.0476,8,2,7,majority_vote_per_formula,Alloys
+O0.2500Ni0.2500Sr0.0250Gd0.2250Bi0.2500,2,2,1,majority_vote_per_formula,Alloys
+K0.0100Fe0.4000As0.4000Sr0.1900,11,2,10,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+O0.1667Fe0.2778As0.2778Nd0.2778,11,2,10,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides"
+O0.2150F0.0350Fe0.2500As0.2500Nd0.2500,4,2,3,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides, Fluorides"
+O0.2405Fe0.2532As0.2532La0.2532,12,2,10,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides"
+Fe0.5208Se0.4792,4,2,3,majority_vote_per_formula,Alloys
+O0.2375F0.0125Ni0.2500As0.2500La0.2500,5,2,4,majority_vote_per_formula,"Oxides, Pnictides, Fluorides"
+O0.2500Ni0.2500As0.2500La0.2500,23,2,21,majority_vote_per_formula,"Oxides, Pnictides"
+O0.5683Cu0.1439Sr0.2878,7,2,4,majority_vote_per_formula,"Oxides, Cuprates"
+O0.5444Ca0.1367Cu0.2278Ba0.0911,2,2,1,majority_vote_per_formula,Alloys
+O0.2375F0.0125Fe0.2500As0.2500Re0.2500,11,2,7,majority_vote_per_formula,Alloys
+Mn0.0250Ga0.4750As0.5000,34,2,31,majority_vote_per_formula,Pnictides
+Li0.0377O0.7113Mo0.2510,10,2,6,majority_vote_per_formula,Oxides
+O0.5360Cu0.2320Y0.0773Ba0.1547,4,2,3,majority_vote_per_formula,"Oxides, Cuprates"
+O0.0099Cu0.1980Ba0.3960Tl0.3960,4,2,3,majority_vote_per_formula,Alloys
+C0.2857N0.2857S0.2857Cu0.1429,20,2,16,majority_vote_per_formula,Alloys
+O0.5683Cu0.1439Ce0.0216Nd0.2662,13,2,10,majority_vote_per_formula,"Oxides, Cuprates"
+C0.9524Rb0.0159Cs0.0317,11,2,10,majority_vote_per_formula,Carbides
+Fe0.5000Se0.4750Te0.0250,21,2,20,majority_vote_per_formula,"Chalcogenides, Iron-chalcogenides"
+Se0.6873Ir0.3127,4,2,3,majority_vote_per_formula,Chalcogenides
+Ca0.2439Fe0.2317As0.4390Pt0.0854,5,2,3,majority_vote_per_formula,Alloys
+O0.2300F0.0200Fe0.2500As0.2500La0.2500,18,2,17,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides, Fluorides"
+S0.6667Ta0.3333,21,2,14,majority_vote_per_formula,Chalcogenides
+Sb0.4000Te0.6000,6,2,5,majority_vote_per_formula,Chalcogenides
+Ni0.4000As0.4000Sr0.2000,11,2,10,majority_vote_per_formula,Pnictides
+Li0.3220Fe0.3390As0.3390,10,2,9,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+O0.2500Fe0.2500As0.2500Sr0.0125La0.2375,21,2,18,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides"
+Na0.0100Ca0.1900Fe0.4000As0.4000,13,2,12,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+O0.2250F0.0250Ni0.2500As0.2500La0.2500,8,2,7,majority_vote_per_formula,"Oxides, Pnictides, Fluorides"
+S0.0250Fe0.5000Se0.4750,5,2,3,majority_vote_per_formula,"Chalcogenides, Iron-chalcogenides"
+C0.0476Fe0.9524,4,2,2,majority_vote_per_formula,"Chalcogenides, Iron-chalcogenides"
+Mo0.3333Te0.6667,25,2,20,majority_vote_per_formula,Chalcogenides
+O0.5181Cu0.2410Y0.0803Ba0.1606,11,2,10,majority_vote_per_formula,"Oxides, Cuprates"
+O0.2200F0.0300Fe0.2500As0.2500Ce0.2500,4,2,3,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides, Fluorides"
+Fe0.3640Ni0.0360As0.4000Ba0.2000,9,2,8,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+O0.1250Ca0.1250Cu0.2500Sr0.2500Bi0.2500,6,2,4,majority_vote_per_formula,Alloys
+O0.5714Cu0.1429La0.2857,51,2,50,majority_vote_per_formula,"Oxides, Cuprates"
+O0.0062Ca0.2484Cu0.3727Ba0.2484Hg0.1242,8,2,5,majority_vote_per_formula,"Oxides, Cuprates"
+O0.2375F0.0125P0.1500Fe0.2500As0.1000La0.2500,3,2,2,majority_vote_per_formula,Alloys
+O0.0164Fe0.3279As0.3279La0.3279,6,2,5,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides"
+F0.5000S0.5000,5,2,3,majority_vote_per_formula,Alloys
+O0.6667Ti0.3333,10,2,8,majority_vote_per_formula,Oxides
+Ca0.1919Fe0.4040As0.4040,7,2,6,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+N1.0000,20,2,11,majority_vote_per_formula,Nitrides
+Fe0.5074Se0.4926,4,2,3,majority_vote_per_formula,"Chalcogenides, Iron-chalcogenides"
+S0.6667W0.3333,8,2,5,majority_vote_per_formula,Chalcogenides
+O0.2500Fe0.2500As0.2500Sr0.0375La0.2125,2,2,1,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides"
+O0.6000Ba0.2000Pb0.0100Bi0.1900,2,2,1,majority_vote_per_formula,Oxides
+Fe0.5122Te0.4878,8,2,7,majority_vote_per_formula,Alloys
+O0.5714Cu0.1429La0.2786Ce0.0071,7,2,6,majority_vote_per_formula,"Oxides, Cuprates"
+O0.5263Ca0.1053Cu0.1579Ba0.1053Tl0.1053,8,2,7,majority_vote_per_formula,"Oxides, Cuprates"
+K0.0200Fe0.4000As0.4000Ba0.1800,4,2,2,majority_vote_per_formula,Alloys
+O0.3750Mg0.0250Ti0.1000Fe0.1250As0.1250Sr0.2500,3,2,2,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides"
+O0.1900F0.0100S0.4000La0.2000Bi0.2000,22,2,21,majority_vote_per_formula,"Oxides, Chalcogenides, Fluorides"
+Te1.0000,3,2,2,majority_vote_per_formula,Alloys
+O0.2375F0.0125Fe0.2500As0.2500Ce0.2500,17,2,15,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides, Fluorides"
+O0.6000Mn0.2000Sr0.1000Nd0.1000,8,2,6,majority_vote_per_formula,Oxides
+O0.5356Cu0.2322Y0.0774Ba0.1548,11,2,10,majority_vote_per_formula,"Oxides, Cuprates"
+O0.5475Cu0.2715Ba0.1810,4,2,2,majority_vote_per_formula,"Oxides, Cuprates"
+O0.5367Cu0.2317Ba0.1544Pr0.0772,6,2,5,majority_vote_per_formula,"Oxides, Cuprates"
+O0.5714Cu0.1429Ce0.0071Nd0.2786,5,2,3,majority_vote_per_formula,"Oxides, Cuprates"
+O0.0045Mg0.0679Ca0.3620Ti0.2036Fe0.1810As0.1810,3,2,2,majority_vote_per_formula,Alloys
+C0.5000Nb0.5000,11,2,10,majority_vote_per_formula,Carbides
+Fe0.3878As0.4082Ba0.2041,2,2,1,majority_vote_per_formula,Alloys
+Fe0.5263Se0.4737,4,2,3,majority_vote_per_formula,Alloys
+O0.2405P0.2532Fe0.2532La0.2532,2,2,1,majority_vote_per_formula,Alloys
+O0.2275F0.0225Fe0.2500As0.2500Gd0.2500,3,2,2,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides, Fluorides"
+C0.5000F0.5000,2,2,1,majority_vote_per_formula,Alloys
+Fe0.3939As0.4040Ba0.2020,4,2,2,majority_vote_per_formula,Alloys
+O0.2500F0.2500Fe0.2500As0.2500,4,2,3,majority_vote_per_formula,Alloys
+H0.2000Li0.2000O0.2000Fe0.2000Se0.2000,4,2,2,majority_vote_per_formula,Alloys
+O0.2405Fe0.2532As0.2532Sm0.2532,12,2,11,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides"
+H0.5000C0.5000,3,2,2,majority_vote_per_formula,"Carbides, Hydrides"
+H0.0140Li0.1341N0.2793F0.0140Cl0.2793Hf0.2793,5,2,4,majority_vote_per_formula,"Fluorides, Hydrides, Nitrides"
+O0.2225F0.0275Fe0.2500As0.2500Nd0.2500,3,2,2,majority_vote_per_formula,Alloys
+K0.1000Fe0.4000As0.4000Ba0.1000,13,2,11,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+Te0.6667W0.3333,8,2,7,majority_vote_per_formula,Chalcogenides
+O0.6000Ba0.2000Pb0.1900Bi0.0100,9,2,7,majority_vote_per_formula,Oxides
+O0.5349Cu0.2504Ba0.1431Pr0.0716,26,2,24,majority_vote_per_formula,"Oxides, Cuprates"
+O0.6610Ti0.3153Co0.0237,5,2,4,majority_vote_per_formula,Oxides
+O0.6000Ca0.0600Mn0.2000La0.1400,17,2,16,majority_vote_per_formula,Oxides
+O0.2469F0.0123Fe0.2469As0.2469La0.2469,4,3,2,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides"
+Ti0.3279Cu0.0164Se0.6557,5,2,4,majority_vote_per_formula,Chalcogenides
+B0.6780Mg0.3220,6,2,5,majority_vote_per_formula,"Alloys, Borides"
+H0.4167C0.5833,2,2,1,majority_vote_per_formula,Alloys
+O0.1357F0.0071Fe0.1429As0.5714La0.1429,2,2,1,majority_vote_per_formula,Alloys
+O0.5142Cu0.2429Y0.0810Ba0.1619,11,2,10,majority_vote_per_formula,"Oxides, Cuprates"
+Fe0.3900Co0.0100As0.4000Eu0.2000,2,2,1,majority_vote_per_formula,Alloys
+O0.5000Al0.2500Cu0.2500,15,2,14,majority_vote_per_formula,"Oxides, Cuprates"
+O0.5870Cu0.1180Sr0.1180Ru0.0590Ce0.0354Gd0.0826,2,2,1,majority_vote_per_formula,"Oxides, Cuprates"
+B0.6667Mg0.3167Al0.0167,8,2,5,majority_vote_per_formula,"Alloys, Borides"
+O0.4878P0.0244Tm0.4878,3,2,2,majority_vote_per_formula,"Oxides, Pnictides"
+B0.5000F0.5000,6,2,5,majority_vote_per_formula,Alloys
+O0.2000F0.0500Fe0.2500As0.2375Sb0.0125La0.2500,2,2,1,majority_vote_per_formula,Alloys
+F0.2020S0.4040Sr0.1919Bi0.2020,5,2,3,majority_vote_per_formula,Alloys
+O0.2375F0.0125S0.5000Bi0.2500,10,2,9,majority_vote_per_formula,Alloys
+K0.0734Fe0.3974Se0.4320Tl0.0972,7,2,4,majority_vote_per_formula,Alloys
+Ca0.1900Fe0.4000As0.4000Pr0.0100,8,2,6,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+O0.1900F0.0100S0.4000Pr0.2000Bi0.2000,2,2,1,majority_vote_per_formula,"Oxides, Chalcogenides, Fluorides"
+O0.0055Ca0.2210Cu0.3315Sr0.2210Bi0.2210,4,2,3,majority_vote_per_formula,"Oxides, Cuprates"
+S0.5000K0.2500Mo0.2500,3,2,2,majority_vote_per_formula,Alloys
+B0.5000Nb0.5000,6,2,4,majority_vote_per_formula,Alloys
+K0.1838Fe0.4274Se0.3889,2,2,1,majority_vote_per_formula,Alloys
+O0.5000Ca0.2500Cu0.2500,8,2,7,majority_vote_per_formula,"Oxides, Cuprates"
+F0.6667Ba0.3333,3,2,2,majority_vote_per_formula,Fluorides
+Fe0.0244Se0.9756,9,2,6,majority_vote_per_formula,Alloys
+O0.8000Cu0.2000,10,2,7,majority_vote_per_formula,Alloys
+H0.6667O0.3333,3,2,2,majority_vote_per_formula,"Oxides, Hydrides"
+Te0.7500Hf0.2500,2,2,1,majority_vote_per_formula,Alloys
+O0.5331Cu0.2335Y0.0778Ba0.1556,9,2,8,majority_vote_per_formula,"Oxides, Cuprates"
+O0.2020S0.4040La0.1919Bi0.2020,4,2,3,majority_vote_per_formula,Alloys
+Fe0.4938Se0.4938Cs0.0123,6,2,3,majority_vote_per_formula,"Chalcogenides, Iron-chalcogenides"
+Na0.0164S0.6557Ta0.3279,12,2,11,majority_vote_per_formula,Chalcogenides
+O0.5882Cu0.1176Sr0.1176Ru0.0588Ce0.0353Gd0.0824,5,2,4,majority_vote_per_formula,"Oxides, Cuprates"
+O0.2125F0.0375Fe0.2500As0.2500La0.2500,2,2,1,majority_vote_per_formula,Alloys
+K0.0100Fe0.3800Co0.0200As0.4000Ba0.1900,2,2,1,majority_vote_per_formula,Alloys
+F0.7778P0.1111S0.1111,2,2,1,majority_vote_per_formula,"Pnictides, Chalcogenides, Fluorides"
+O0.5063Cu0.2532Sr0.2405,4,2,2,majority_vote_per_formula,Alloys
+Li0.2000O0.2500Fe0.3000Se0.2500,7,2,6,majority_vote_per_formula,"Oxides, Chalcogenides, Iron-chalcogenides"
+O0.5714Na0.1429Co0.2857,16,2,10,majority_vote_per_formula,Oxides
+C0.5000V0.5000,2,2,1,majority_vote_per_formula,Carbides
+O0.6985Cu0.3015,3,2,2,majority_vote_per_formula,"Oxides, Cuprates"
+Ca0.2439Fe0.2378As0.4390Pt0.0793,4,2,2,majority_vote_per_formula,Alloys
+O0.5367Cu0.2317Y0.0541Ba0.1544Pr0.0232,2,2,1,majority_vote_per_formula,Alloys
+Fe0.5000Se0.2200Te0.2800,3,2,2,majority_vote_per_formula,"Chalcogenides, Iron-chalcogenides"
+S0.7092Pd0.0071Ta0.2837,8,2,7,majority_vote_per_formula,Chalcogenides
+O0.2125F0.0375Fe0.2375As0.2500Ru0.0125Sm0.2500,3,2,2,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides, Fluorides"
+O0.8000Cl0.2000,4,2,2,majority_vote_per_formula,Oxides
+H0.0476Pd0.9524,4,2,3,majority_vote_per_formula,"Alloys, Hydrides"
+In0.0250Sn0.2375Te0.5000Pb0.2375,2,2,1,majority_vote_per_formula,Chalcogenides
+O0.2500Fe0.2500As0.2500Sr0.0125Pr0.2375,2,2,1,majority_vote_per_formula,Alloys
+O0.6000Cu0.0100Y0.1000Ru0.0900Ba0.2000,3,2,2,majority_vote_per_formula,"Oxides, Cuprates"
+N0.5000W0.5000,7,2,6,majority_vote_per_formula,Nitrides
+O0.5755Cu0.1439La0.2806,4,2,3,majority_vote_per_formula,Alloys
+O0.5714Cu0.1429La0.2714Ce0.0143,3,2,2,majority_vote_per_formula,"Oxides, Cuprates"
+H0.6667C0.1667N0.1667,2,2,1,majority_vote_per_formula,"Carbides, Hydrides, Nitrides"
+O0.7273Ca0.0909Cu0.1818,3,2,2,majority_vote_per_formula,"Oxides, Cuprates"
+N0.0476Ti0.9524,3,2,2,majority_vote_per_formula,Alloys
+Fe0.5405Se0.4595,3,2,2,majority_vote_per_formula,"Chalcogenides, Iron-chalcogenides"
+Na0.1360Ca0.0640Fe0.4000As0.4000,4,2,3,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+B0.6667Mo0.3333,7,2,4,majority_vote_per_formula,"Alloys, Borides"
+Fe0.3676Se0.4566Rb0.1758,5,2,4,majority_vote_per_formula,"Chalcogenides, Iron-chalcogenides"
+O0.5134Cu0.2433Y0.0811Ba0.1622,3,2,2,majority_vote_per_formula,"Oxides, Cuprates"
+O0.0125F0.2375Fe0.2500As0.2500La0.2500,2,2,1,majority_vote_per_formula,Alloys
+P0.0200Fe0.4000As0.3800Sr0.2000,3,2,2,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+C0.2500N0.2500S0.2500W0.2500,6,2,4,majority_vote_per_formula,Alloys
+C0.2500Nb0.5000In0.2500,2,2,1,majority_vote_per_formula,Alloys
+Fe0.4444Se0.5556,6,2,5,majority_vote_per_formula,"Chalcogenides, Iron-chalcogenides"
+Na0.1000Ca0.1000Fe0.4000As0.4000,4,2,2,majority_vote_per_formula,"Pnictides, Iron-pnictides"
+N0.5000S0.5000,2,2,1,majority_vote_per_formula,"Chalcogenides, Nitrides"
+O0.2020Sr0.5960Sn0.2020,5,2,4,majority_vote_per_formula,Alloys
+O0.5775Cu0.1408La0.2817,6,2,4,majority_vote_per_formula,"Oxides, Cuprates"
+P0.0476Ni0.9524,2,2,1,majority_vote_per_formula,Alloys
+O0.5204Cu0.2398Y0.0799Ba0.1599,2,2,1,majority_vote_per_formula,Alloys
+C0.3750N0.3750Cu0.2500,3,2,2,majority_vote_per_formula,Alloys
+O0.5161Cu0.1613Ba0.3226,3,2,2,majority_vote_per_formula,"Oxides, Cuprates"
+O0.5367Ca0.0154Cu0.2224Zn0.0093Y0.0618Ba0.1544,5,2,3,majority_vote_per_formula,"Oxides, Cuprates"
+O0.5367Ca0.0154Cu0.2247Zn0.0069Y0.0618Ba0.1544,2,2,1,majority_vote_per_formula,"Oxides, Cuprates"
+O0.6610Ti0.3356Co0.0034,5,2,3,majority_vote_per_formula,Oxides
+P0.0476Fe0.9524,2,2,1,majority_vote_per_formula,Alloys
+H0.2000Li0.1900O0.2000S0.2000Fe0.2100,3,2,2,majority_vote_per_formula,"Oxides, Chalcogenides, Iron-chalcogenides, Hydrides"
+Se0.7092Nb0.2837Pd0.0071,3,2,2,majority_vote_per_formula,Chalcogenides
+B0.0476C0.9524,2,2,1,majority_vote_per_formula,"Borides, Carbides"
+N0.0476Nb0.9524,3,2,2,majority_vote_per_formula,Nitrides
+O0.5312Cu0.1562Sr0.3125,2,2,1,majority_vote_per_formula,Alloys
+As0.4000Sr0.2000Sn0.4000,2,2,1,majority_vote_per_formula,Alloys
+O0.5000Ni0.2500Sr0.0500Pr0.2000,9,2,7,majority_vote_per_formula,Oxides
+O0.5714Cu0.1429Ce0.0143Nd0.2714,3,2,2,majority_vote_per_formula,"Oxides, Cuprates"
+O0.2125F0.0375Fe0.2500As0.2500La0.0125Sm0.2375,3,2,2,majority_vote_per_formula,"Oxides, Pnictides, Iron-pnictides, Fluorides"
+H0.3750C0.6250,4,2,3,majority_vote_per_formula,"Carbides, Hydrides"
+Pd0.0099Te0.5941Bi0.3960,3,2,2,majority_vote_per_formula,Chalcogenides
+Na0.1429S0.5714Mo0.2857,4,2,3,majority_vote_per_formula,Chalcogenides
+Fe0.4750Co0.0250As0.5000,2,2,1,majority_vote_per_formula,Alloys
+O0.6667Ru0.3333,11,2,6,majority_vote_per_formula,Oxides
+O0.7468W0.2532,3,2,2,majority_vote_per_formula,Alloys
+H0.0152Li0.0606N0.3030F0.0152Cl0.3030Hf0.3030,2,2,1,majority_vote_per_formula,Alloys
+Li0.2375O0.2500Fe0.2625Se0.2500,3,2,2,majority_vote_per_formula,"Oxides, Chalcogenides, Iron-chalcogenides"
+Se0.6500Te0.0167Ta0.3333,3,2,2,majority_vote_per_formula,Alloys

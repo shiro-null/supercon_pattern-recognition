@@ -1,8 +1,9 @@
 """
-Mô-đun tiền xử lý chuỗi công thức hóa học và mã hóa thành các tensor đầu vào
-tương thích hoàn toàn với kiến trúc DualStreamSuperconductorNetwork.
+Mô-đun tiền xử lý chuỗi công thức hóa học phiên bản 2 và mã hóa thành các tensor
+đầu vào tương thích hoàn toàn với kiến trúc DualStreamSuperconductorNetwork V2.
 """
 
+import ast as abstract_syntax_tree
 import math
 import re as regular_expression
 
@@ -13,12 +14,14 @@ import torch
 MAXIMUM_ELEMENTS_PER_COMPOUND: int = 10
 DEFAULT_DOPING_VALUE: float = 0.05
 MAXIMUM_ATOMIC_NUMBER: int = 118
+MAXIMUM_PHYSICAL_ATOMIC_NUMBER: int = 94
 ELEMENT_PROPERTY_DIMENSION: int = 11
 MINIMUM_DOPING_VALUE: float = 0.0
 MAXIMUM_DOPING_VALUE: float = 5.0
 MINIMUM_PRESSURE_GIGAPASCALS: float = 0.0
 MAXIMUM_PRESSURE_GIGAPASCALS: float = 500.0
 NUMERICAL_STABILITY_EPSILON: float = 1e-8
+DEFAULT_CLASSIFICATION_THRESHOLD: float = 0.50
 
 SUPERCONDUCTOR_CLASS_NAMES: list[str] = [
     "Alloys",
@@ -50,20 +53,20 @@ SUPERCONDUCTOR_CLASS_DESCRIPTIONS_VIETNAMESE: dict[str, str] = {
     "Nitrides": "Hợp chất siêu dẫn nền Nitơ",
 }
 
-# Ngưỡng cắt tối ưu trung bình 5-Fold thu được từ quá trình đánh giá Out-of-Fold
-DEFAULT_OPTIMAL_CLASSIFICATION_THRESHOLDS: list[float] = [
-    0.450,  # Alloys
-    0.668,  # Oxides
-    0.402,  # Pnictides
-    0.548,  # Iron-pnictides
-    0.488,  # Chalcogenides
-    0.588,  # Borides
-    0.520,  # Iron-chalcogenides
-    0.790,  # Cuprates
-    0.596,  # Fluorides
-    0.648,  # Carbides
-    0.678,  # Hydrides
-    0.606,  # Nitrides
+# Ngưỡng cắt tối ưu trung bình 5-Fold thu được từ đánh giá Out-of-Fold phiên bản V2
+V2_OUT_OF_FOLD_CLASSIFICATION_THRESHOLDS: list[float] = [
+    0.468,  # Alloys
+    0.546,  # Oxides
+    0.316,  # Pnictides
+    0.760,  # Iron-pnictides
+    0.258,  # Chalcogenides
+    0.502,  # Borides
+    0.532,  # Iron-chalcogenides
+    0.694,  # Cuprates
+    0.606,  # Fluorides
+    0.664,  # Carbides
+    0.392,  # Hydrides
+    0.392,  # Nitrides
 ]
 
 # Bảng thuộc tính hóa lý của 118 nguyên tố hóa học:
@@ -190,6 +193,12 @@ PERIODIC_TABLE_PROPERTIES: dict[str, tuple[float, ...]] = {
     "Og":  (118, 294.0,   1.30, 157, 8.840,  7, 18, 2, 6, 10, 14),
 }
 
+VALID_PHYSICAL_ELEMENTS: set[str] = {
+    element_symbol
+    for element_symbol, property_tuple in PERIODIC_TABLE_PROPERTIES.items()
+    if int(property_tuple[0]) <= MAXIMUM_PHYSICAL_ATOMIC_NUMBER
+}
+
 ATOMIC_NUMBER_TO_SYMBOL: dict[int, str] = {
     int(property_tuple[0]): element_symbol
     for element_symbol, property_tuple in PERIODIC_TABLE_PROPERTIES.items()
@@ -198,8 +207,9 @@ ATOMIC_NUMBER_TO_SYMBOL: dict[int, str] = {
 
 def build_element_property_tensors() -> tuple[torch.Tensor, torch.Tensor]:
     """
-    Xây dựng ma trận thuộc tính hóa lý thô và ma trận chuẩn hóa Z-score kích thước [119, 11]
-    cho 118 nguyên tố hóa học (hàng 0 dành cho chỉ số đệm padding).
+    Xây dựng ma trận thuộc tính hóa lý thô và chuẩn hóa Z-score kích thước [119, 11].
+    Trung bình và độ lệch chuẩn chỉ tính trên 94 nguyên tố vật lý (Z = 1..94)
+    để khớp tuyệt đối với quy trình tiền xử lý V2.
     """
     table_row_count = MAXIMUM_ATOMIC_NUMBER + 1
     raw_feature_matrix = numpy.zeros(
@@ -213,10 +223,10 @@ def build_element_property_tensors() -> tuple[torch.Tensor, torch.Tensor]:
             dtype=numpy.float32,
         )
 
-    valid_element_rows = raw_feature_matrix[1:table_row_count]
-    feature_mean = valid_element_rows.mean(axis=0, keepdims=True)
+    physical_element_rows = raw_feature_matrix[1 : MAXIMUM_PHYSICAL_ATOMIC_NUMBER + 1]
+    feature_mean = physical_element_rows.mean(axis=0, keepdims=True)
     feature_standard_deviation = (
-        valid_element_rows.std(axis=0, keepdims=True) + NUMERICAL_STABILITY_EPSILON
+        physical_element_rows.std(axis=0, keepdims=True) + NUMERICAL_STABILITY_EPSILON
     )
 
     normalized_feature_matrix = numpy.zeros(
@@ -224,7 +234,7 @@ def build_element_property_tensors() -> tuple[torch.Tensor, torch.Tensor]:
         dtype=numpy.float32,
     )
     normalized_feature_matrix[1:table_row_count] = (
-        valid_element_rows - feature_mean
+        raw_feature_matrix[1:table_row_count] - feature_mean
     ) / feature_standard_deviation
 
     return (
@@ -233,28 +243,90 @@ def build_element_property_tensors() -> tuple[torch.Tensor, torch.Tensor]:
     )
 
 
+def evaluate_arithmetic_abstract_syntax_node(syntax_node: abstract_syntax_tree.AST) -> float:
+    """Đánh giá an toàn biểu thức số học qua cây cú pháp AST mà không dùng eval."""
+    if isinstance(syntax_node, abstract_syntax_tree.Expression):
+        return evaluate_arithmetic_abstract_syntax_node(syntax_node.body)
+    if isinstance(syntax_node, abstract_syntax_tree.Constant) and isinstance(
+        syntax_node.value, (int, float)
+    ):
+        return float(syntax_node.value)
+    if isinstance(syntax_node, abstract_syntax_tree.UnaryOp):
+        operand_value = evaluate_arithmetic_abstract_syntax_node(syntax_node.operand)
+        if isinstance(syntax_node.op, abstract_syntax_tree.UAdd):
+            return +operand_value
+        if isinstance(syntax_node.op, abstract_syntax_tree.USub):
+            return -operand_value
+        raise ValueError("Phép toán một ngôi không được hỗ trợ.")
+    if isinstance(syntax_node, abstract_syntax_tree.BinOp):
+        left_value = evaluate_arithmetic_abstract_syntax_node(syntax_node.left)
+        right_value = evaluate_arithmetic_abstract_syntax_node(syntax_node.right)
+        if isinstance(syntax_node.op, abstract_syntax_tree.Add):
+            return left_value + right_value
+        if isinstance(syntax_node.op, abstract_syntax_tree.Sub):
+            return left_value - right_value
+        if isinstance(syntax_node.op, abstract_syntax_tree.Mult):
+            return left_value * right_value
+        if isinstance(syntax_node.op, abstract_syntax_tree.Div):
+            if abs(right_value) < 1e-12:
+                raise ZeroDivisionError("Chia cho không trong biểu thức tỷ lượng.")
+            return left_value / right_value
+        raise ValueError("Phép toán hai ngôi không được hỗ trợ.")
+    raise ValueError("Nút cú pháp không hợp lệ trong biểu thức tỷ lượng.")
+
+
 def extract_variable_assignments(variables_text: str | None) -> dict[str, float]:
-    """Trích xuất giá trị số của các biến pha tạp (x, y, z, δ) từ chuỗi mô tả biến."""
-    variable_map: dict[str, float] = {
-        "x": DEFAULT_DOPING_VALUE,
-        "y": DEFAULT_DOPING_VALUE,
-        "z": DEFAULT_DOPING_VALUE,
-        "δ": DEFAULT_DOPING_VALUE,
-        "delta": DEFAULT_DOPING_VALUE,
-    }
+    """
+    Trích xuất giá trị số của các biến pha tạp (x, y, z, δ, delta...) từ chuỗi mô tả biến,
+    hỗ trợ cả dạng gán trực tiếp (x=0.15) và dạng khoảng (0.1 <= x <= 0.3 hoặc x=0.1-0.3).
+    """
+    variable_map: dict[str, float] = {}
     if variables_text is None or str(variables_text).strip() == "":
         return variable_map
 
-    cleaned_variables = str(variables_text).replace("−", "-").replace("–", "-")
-    matches = regular_expression.findall(
-        r"\b([xyzδ]|delta)\s*=\s*([0-9]+(?:\.[0-9]+)?)",
+    cleaned_variables = (
+        str(variables_text)
+        .replace("−", "-")
+        .replace("–", "-")
+        .replace("—", "-")
+    )
+
+    exact_matches = regular_expression.findall(
+        r"\b([a-zδ]|delta)\s*=\s*([0-9]+(?:\.[0-9]+)?)",
         cleaned_variables,
         flags=regular_expression.IGNORECASE,
     )
-    for variable_name, numeric_string in matches:
+    for variable_name, numeric_string in exact_matches:
         parsed_value = float(numeric_string)
         if MINIMUM_DOPING_VALUE <= parsed_value <= MAXIMUM_DOPING_VALUE:
             variable_map[variable_name.lower()] = parsed_value
+
+    bounded_range_matches = regular_expression.findall(
+        r"([0-9]+(?:\.[0-9]+)?)\s*(?:<=|≤|<)\s*([a-zδ]|delta)\s*(?:<=|≤|<)\s*([0-9]+(?:\.[0-9]+)?)",
+        cleaned_variables,
+        flags=regular_expression.IGNORECASE,
+    )
+    for lower_string, variable_name, upper_string in bounded_range_matches:
+        normalized_name = variable_name.lower()
+        if normalized_name in variable_map:
+            continue
+        midpoint_value = (float(lower_string) + float(upper_string)) / 2.0
+        if MINIMUM_DOPING_VALUE <= midpoint_value <= MAXIMUM_DOPING_VALUE:
+            variable_map[normalized_name] = midpoint_value
+
+    dash_range_matches = regular_expression.findall(
+        r"\b([a-zδ]|delta)\s*=\s*([0-9]+(?:\.[0-9]+)?)\s*(?:-|~|\bto\b)\s*([0-9]+(?:\.[0-9]+)?)",
+        cleaned_variables,
+        flags=regular_expression.IGNORECASE,
+    )
+    for variable_name, lower_string, upper_string in dash_range_matches:
+        normalized_name = variable_name.lower()
+        if normalized_name in variable_map:
+            continue
+        midpoint_value = (float(lower_string) + float(upper_string)) / 2.0
+        if MINIMUM_DOPING_VALUE <= midpoint_value <= MAXIMUM_DOPING_VALUE:
+            variable_map[normalized_name] = midpoint_value
+
     return variable_map
 
 
@@ -262,30 +334,58 @@ def evaluate_stoichiometric_expression(
     expression_text: str,
     variable_map: dict[str, float],
 ) -> float:
-    """Tính giá trị tỷ lượng từ biểu thức chứa số hoặc biến số (ví dụ: '1-x', '2+y', '0.15')."""
+    """
+    Tính giá trị tỷ lượng an toàn từ biểu thức số học, hỗ trợ phép nhân ngầm
+    (ví dụ: '1-2y', '2x', '10±x') và thay thế biến pha tạp bằng giá trị đã trích xuất.
+    """
     if not expression_text or expression_text.strip() == "":
         return 1.0
 
-    cleaned_expression = expression_text.strip().replace("−", "-").replace("–", "-")
-    for variable_name, variable_value in variable_map.items():
-        cleaned_expression = regular_expression.sub(
-            regular_expression.escape(variable_name),
-            str(variable_value),
-            cleaned_expression,
-            flags=regular_expression.IGNORECASE,
-        )
-
-    cleaned_expression = regular_expression.sub(
-        r"[a-zA-ZδΔ]+",
-        str(DEFAULT_DOPING_VALUE),
-        cleaned_expression,
+    cleaned_expression = (
+        expression_text.strip()
+        .replace("−", "-")
+        .replace("–", "-")
+        .replace("—", "-")
     )
 
-    if not regular_expression.fullmatch(r"[0-9\.\+\-\*\/\(\)]+", cleaned_expression):
+    if "±" in cleaned_expression:
+        base_part = cleaned_expression.split("±")[0].strip()
+        cleaned_expression = base_part if base_part != "" else str(DEFAULT_DOPING_VALUE)
+
+    if regular_expression.search(r"[a-zA-ZδΔ]", cleaned_expression):
+        cleaned_expression = regular_expression.sub(
+            r"([0-9\.])([a-zA-ZδΔ\(])",
+            r"\1*\2",
+            cleaned_expression,
+        )
+        cleaned_expression = regular_expression.sub(
+            r"([a-zA-ZδΔ\)])([0-9\(])",
+            r"\1*\2",
+            cleaned_expression,
+        )
+
+        ordered_variable_names = sorted(variable_map.keys(), key=len, reverse=True)
+        for variable_name in ordered_variable_names:
+            cleaned_expression = regular_expression.sub(
+                regular_expression.escape(variable_name),
+                f"({variable_map[variable_name]})",
+                cleaned_expression,
+                flags=regular_expression.IGNORECASE,
+            )
+
+        if regular_expression.search(r"[a-zA-ZδΔ]", cleaned_expression):
+            cleaned_expression = regular_expression.sub(
+                r"[a-zA-ZδΔ]+",
+                f"({DEFAULT_DOPING_VALUE})",
+                cleaned_expression,
+            )
+
+    if not regular_expression.fullmatch(r"[0-9\.\+\-\*\/\(\)\s]+", cleaned_expression):
         return 1.0
 
     try:
-        evaluated_result = float(eval(cleaned_expression, {"__builtins__": None}, {}))
+        parsed_tree = abstract_syntax_tree.parse(cleaned_expression, mode="eval")
+        evaluated_result = evaluate_arithmetic_abstract_syntax_node(parsed_tree)
         if (
             math.isnan(evaluated_result)
             or math.isinf(evaluated_result)
@@ -294,7 +394,7 @@ def evaluate_stoichiometric_expression(
             return DEFAULT_DOPING_VALUE
         return evaluated_result
     except Exception:
-        return 1.0
+        return DEFAULT_DOPING_VALUE
 
 
 def parse_chemical_formula(
@@ -302,17 +402,23 @@ def parse_chemical_formula(
     variables_text: str | None = None,
 ) -> dict[str, float]:
     """
-    Phân tích chuỗi công thức hóa học (hỗ trợ ngoặc lồng nhau, dấu ngậm nước và biến pha tạp)
-    thành từ điển {ký_hiệu_nguyên_tố: tỷ_lệ_mol_chuẩn_hóa}.
+    Phân tích chuỗi công thức hóa học phiên bản 2:
+    - Khớp tiền tố nguyên tố hợp lệ (Z <= 94) để tách đúng các dạng Fx, Kx, Srx, Oy.
+    - Hỗ trợ ngoặc lồng nhau, dấu ngậm nước, phép nhân ngầm và biến pha tạp.
     """
     if formula_text is None:
         return {}
 
-    cleaned_formula = str(formula_text).strip()
-    cleaned_formula = cleaned_formula.replace(" ", "")
-    cleaned_formula = cleaned_formula.replace("−", "-").replace("–", "-").replace("—", "-")
-    cleaned_formula = cleaned_formula.replace("[", "(").replace("]", ")")
-    cleaned_formula = cleaned_formula.replace("{", "(").replace("}", ")")
+    cleaned_formula = str(formula_text).strip().replace(" ", "")
+    cleaned_formula = (
+        cleaned_formula.replace("−", "-")
+        .replace("–", "-")
+        .replace("—", "-")
+        .replace("[", "(")
+        .replace("]", ")")
+        .replace("{", "(")
+        .replace("}", ")")
+    )
 
     if cleaned_formula == "":
         return {}
@@ -350,7 +456,7 @@ def parse_chemical_formula(
                 multiplier_start = character_index
                 while (
                     character_index < segment_length
-                    and segment_text[character_index] in "0123456789.+-xyzδ"
+                    and segment_text[character_index] not in "()ABCDEFGHIJKLMNOPQRSTUVWXYZ"
                 ):
                     character_index += 1
                 multiplier_expression = segment_text[multiplier_start:character_index]
@@ -369,31 +475,45 @@ def parse_chemical_formula(
                         )
 
             elif current_character.isupper():
-                symbol_start = character_index
-                character_index += 1
-                while (
-                    character_index < segment_length
-                    and segment_text[character_index].islower()
+                matched_symbol: str | None = None
+                if (
+                    character_index + 1 < segment_length
+                    and segment_text[character_index + 1].islower()
                 ):
-                    character_index += 1
-                candidate_symbol = segment_text[symbol_start:character_index]
+                    two_letter_candidate = segment_text[character_index : character_index + 2]
+                    if two_letter_candidate in VALID_PHYSICAL_ELEMENTS:
+                        matched_symbol = two_letter_candidate
+                        character_index += 2
+
+                if matched_symbol is None:
+                    one_letter_candidate = segment_text[character_index]
+                    if one_letter_candidate in VALID_PHYSICAL_ELEMENTS:
+                        matched_symbol = one_letter_candidate
+                        character_index += 1
+                    else:
+                        character_index += 1
+                        while (
+                            character_index < segment_length
+                            and segment_text[character_index].islower()
+                        ):
+                            character_index += 1
 
                 amount_start = character_index
                 while (
                     character_index < segment_length
-                    and segment_text[character_index] in "0123456789.+-xyzδ"
+                    and segment_text[character_index] not in "()ABCDEFGHIJKLMNOPQRSTUVWXYZ"
                 ):
                     character_index += 1
                 amount_expression = segment_text[amount_start:character_index]
 
-                if candidate_symbol in PERIODIC_TABLE_PROPERTIES:
+                if matched_symbol is not None:
                     element_amount = evaluate_stoichiometric_expression(
                         amount_expression,
                         variable_map,
                     )
                     current_group = composition_stack[-1]
-                    current_group[candidate_symbol] = (
-                        current_group.get(candidate_symbol, 0.0) + element_amount
+                    current_group[matched_symbol] = (
+                        current_group.get(matched_symbol, 0.0) + element_amount
                     )
             else:
                 character_index += 1

@@ -1,6 +1,6 @@
 """
-Ứng dụng FastAPI cung cấp dịch vụ REST API cho bài toán nhận dạng mẫu
-họ vật liệu siêu dẫn và dự đoán nhiệt độ tới hạn Tc.
+Ứng dụng FastAPI phiên bản 2 cung cấp dịch vụ REST API cho bài toán nhận dạng mẫu
+họ vật liệu siêu dẫn và dự đoán nhiệt độ tới hạn Tc có điều chế áp suất Gated FiLM.
 """
 
 from contextlib import asynccontextmanager
@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from formula_preprocessor import (
+    DEFAULT_CLASSIFICATION_THRESHOLD,
     MAXIMUM_PRESSURE_GIGAPASCALS,
     MINIMUM_PRESSURE_GIGAPASCALS,
     SUPERCONDUCTOR_CLASS_DESCRIPTIONS_VIETNAMESE,
@@ -28,18 +29,18 @@ inference_service_instance = SuperconductorEnsembleInferenceService()
 
 @asynccontextmanager
 async def application_lifespan(application_instance: FastAPI):
-    """Nạp toàn bộ trọng số mô hình 5-Fold ngay khi máy chủ FastAPI khởi động."""
+    """Nạp toàn bộ trọng số mô hình 5-Fold V2 ngay khi máy chủ FastAPI khởi động."""
     inference_service_instance.load_artifacts()
     yield
 
 
 fastapi_application = FastAPI(
-    title="API Nhận Dạng Mẫu Vật Liệu Siêu Dẫn (Dual-Stream Network)",
+    title="API Nhận Dạng Mẫu Vật Liệu Siêu Dẫn V2 (Dual-Stream + Gated FiLM)",
     description=(
-        "Dịch vụ suy luận tổ hợp 5-Fold phục vụ phân loại đa nhãn 12 họ siêu dẫn "
-        "và hồi quy nhiệt độ tới hạn Tc (Kelvin) điều chế theo áp suất thực nghiệm (GPa)."
+        "Dịch vụ suy luận tổ hợp 5-Fold phiên bản 2 phục vụ phân loại đa nhãn 12 họ siêu dẫn "
+        "và hồi quy nhiệt độ tới hạn Tc (Kelvin) điều chế áp suất bằng Gated FiLM và Pairwise Delta-P Loss."
     ),
-    version="1.0.0",
+    version="2.0.0",
     lifespan=application_lifespan,
 )
 
@@ -59,8 +60,8 @@ class SingleCompoundPredictionRequest(BaseModel):
         ...,
         min_length=1,
         max_length=MAXIMUM_STRING_FIELD_LENGTH,
-        description="Công thức hóa học (ví dụ: YBa2Cu3O7, MgB2, LaFeAsO1-xFx, H3S).",
-        examples=["YBa2Cu3O7"],
+        description="Công thức hóa học (ví dụ: YBa2Cu3O7, MgB2, LaFeAsO1-xFx, LaH10, H3S).",
+        examples=["LaFeAsO1-xFx"],
     )
     variables: str | None = Field(
         default=None,
@@ -75,11 +76,25 @@ class SingleCompoundPredictionRequest(BaseModel):
         description="Áp suất thí nghiệm tính theo đơn vị GPa (mặc định 0.0 GPa).",
         examples=[0.0],
     )
+    is_pressure_explicitly_measured: bool = Field(
+        default=False,
+        description=(
+            "Kích hoạt cổng Gated FiLM tại 0.0 GPa khi xác nhận áp suất 0 GPa là số đo thực nghiệm rõ ràng. "
+            "Khi áp suất > 0.0 GPa, cổng FiLM luôn tự động kích hoạt."
+        ),
+    )
+    use_out_of_fold_thresholds: bool = Field(
+        default=False,
+        description=(
+            "Sử dụng ngưỡng cắt tối ưu Out-of-Fold theo từng họ thay cho ngưỡng mặc định 0.50 "
+            "(mặc định False do ngưỡng 0.50 cho điểm Macro-F1 cao nhất trên bản V2)."
+        ),
+    )
     custom_threshold_override: float | None = Field(
         default=None,
         ge=0.05,
         le=0.95,
-        description="Ngưỡng cắt xác suất tùy chỉnh (để trống nếu dùng ngưỡng tối ưu Out-of-Fold).",
+        description="Ngưỡng cắt xác suất tùy chỉnh (ưu tiên cao nhất nếu được chỉ định).",
     )
 
 
@@ -92,6 +107,10 @@ class BatchCompoundPredictionRequest(BaseModel):
         max_length=MAXIMUM_BATCH_SIZE,
         description="Danh sách các hợp chất hóa học cần suy luận.",
     )
+    use_out_of_fold_thresholds: bool = Field(
+        default=False,
+        description="Áp dụng ngưỡng tối ưu Out-of-Fold cho toàn bộ lô nếu không truyền ngưỡng tùy chỉnh.",
+    )
     custom_threshold_override: float | None = Field(
         default=None,
         ge=0.05,
@@ -102,10 +121,11 @@ class BatchCompoundPredictionRequest(BaseModel):
 
 @fastapi_application.get("/health", tags=["Hệ thống"])
 def check_service_health() -> dict:
-    """Kiểm tra trạng thái sẵn sàng của máy chủ suy luận và các mô hình đã nạp."""
+    """Kiểm tra trạng thái sẵn sàng của máy chủ suy luận và các mô hình V2 đã nạp."""
     is_model_ready = len(inference_service_instance.ensemble_models) == NUMBER_OF_ENSEMBLE_FOLDS
     return {
         "status": "healthy" if is_model_ready else "initializing",
+        "model_version": inference_service_instance.model_version,
         "loaded_ensemble_folds": len(inference_service_instance.ensemble_models),
         "compute_device": str(inference_service_instance.compute_device),
         "checkpoint_path": str(inference_service_instance.checkpoint_file_path),
@@ -114,15 +134,20 @@ def check_service_health() -> dict:
 
 @fastapi_application.get("/metadata", tags=["Hệ thống"])
 def get_model_metadata() -> dict:
-    """Trả về thông số kiến trúc mạng, danh sách 12 họ siêu dẫn và ngưỡng cắt tối ưu."""
-    threshold_mapping = {
-        class_name: round(float(inference_service_instance.classification_thresholds[index]), 4)
+    """Trả về thông số kiến trúc mạng V2, danh sách 12 họ siêu dẫn và các mức ngưỡng cắt."""
+    out_of_fold_threshold_mapping = {
+        class_name: round(
+            float(inference_service_instance.out_of_fold_calibrated_thresholds[index]), 4
+        )
         for index, class_name in enumerate(SUPERCONDUCTOR_CLASS_NAMES)
     }
     return {
+        "model_version": inference_service_instance.model_version,
         "architecture_name": "DualStreamSuperconductorNetwork",
         "architecture_mode": "full_dual_stream",
+        "pressure_conditioning_module": "GatedPressureConditioningFiLM",
         "ensemble_folds": NUMBER_OF_ENSEMBLE_FOLDS,
+        "default_classification_threshold": DEFAULT_CLASSIFICATION_THRESHOLD,
         "pretrained_configuration": inference_service_instance.pretrained_configuration,
         "finetune_configuration": inference_service_instance.finetune_configuration,
         "superconductor_classes": [
@@ -132,7 +157,8 @@ def get_model_metadata() -> dict:
                 "description_vietnamese": SUPERCONDUCTOR_CLASS_DESCRIPTIONS_VIETNAMESE[
                     class_name
                 ],
-                "optimal_threshold": threshold_mapping[class_name],
+                "default_threshold": DEFAULT_CLASSIFICATION_THRESHOLD,
+                "out_of_fold_threshold": out_of_fold_threshold_mapping[class_name],
             }
             for index, class_name in enumerate(SUPERCONDUCTOR_CLASS_NAMES)
         ],
@@ -150,7 +176,9 @@ def predict_single_superconductor(
             formula_text=prediction_request.formula,
             variables_text=prediction_request.variables,
             applied_pressure_gigapascals=prediction_request.applied_pressure_gigapascals,
+            is_pressure_explicitly_measured=prediction_request.is_pressure_explicitly_measured,
             custom_threshold_override=prediction_request.custom_threshold_override,
+            use_out_of_fold_thresholds=prediction_request.use_out_of_fold_thresholds,
         )
     except ValueError as validation_error:
         raise HTTPException(
@@ -175,6 +203,7 @@ def predict_batch_superconductors(
     results = inference_service_instance.predict_batch_compounds(
         compound_items=serialized_items,
         custom_threshold_override=batch_request.custom_threshold_override,
+        use_out_of_fold_thresholds=batch_request.use_out_of_fold_thresholds,
     )
     successful_count = sum(1 for entry in results if entry["status"] == "success")
     return {

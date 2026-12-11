@@ -1,31 +1,32 @@
 """
-Dịch vụ suy luận tổ hợp 5-Fold cho mô hình DualStreamSuperconductorNetwork.
-Chịu trách nhiệm nạp trọng số đã tinh chỉnh, thực thi dự đoán đa nhiệm
-theo từng mẫu hoặc theo lô tensor và trích xuất trọng số giải thích mô hình.
+Dịch vụ suy luận tổ hợp 5-Fold phiên bản 2 cho mô hình DualStreamSuperconductorNetwork
+(Gated FiLM + Pairwise Delta-P Loss). Chịu trách nhiệm nạp trọng số V2, thực thi
+dự đoán đa nhiệm theo từng mẫu hoặc theo lô tensor và trích xuất ma trận chú ý.
 """
 
-import os
+import os as operating_system
 from pathlib import Path
-import sys
+import sys as system_module
 
 import numpy
 import torch
 
 PROJECT_ROOT_DIRECTORY: Path = Path(__file__).resolve().parent.parent
 TRAINING_SOURCE_DIRECTORY: Path = PROJECT_ROOT_DIRECTORY / "src" / "train"
-if str(TRAINING_SOURCE_DIRECTORY) not in sys.path:
-    sys.path.insert(0, str(TRAINING_SOURCE_DIRECTORY))
+if str(TRAINING_SOURCE_DIRECTORY) not in system_module.path:
+    system_module.path.insert(0, str(TRAINING_SOURCE_DIRECTORY))
 
 from superconductor_architecture import (
     DualStreamSuperconductorNetwork,
     find_optimal_classification_thresholds,
 )
 from formula_preprocessor import (
-    DEFAULT_OPTIMAL_CLASSIFICATION_THRESHOLDS,
+    DEFAULT_CLASSIFICATION_THRESHOLD,
     MAXIMUM_PRESSURE_GIGAPASCALS,
     MINIMUM_PRESSURE_GIGAPASCALS,
     SUPERCONDUCTOR_CLASS_DESCRIPTIONS_VIETNAMESE,
     SUPERCONDUCTOR_CLASS_NAMES,
+    V2_OUT_OF_FOLD_CLASSIFICATION_THRESHOLDS,
     build_element_property_tensors,
     encode_composition_to_tensors,
     parse_chemical_formula,
@@ -40,54 +41,57 @@ INFERENCE_MINI_BATCH_SIZE: int = 512
 
 class SuperconductorEnsembleInferenceService:
     """
-    Dịch vụ suy luận hợp nhất 5 mô hình tinh chỉnh trên 5 Fold thực nghiệm NIMS,
-    cung cấp dự đoán họ siêu dẫn, nhiệt độ tới hạn Tc và trọng số chú ý nguyên tố.
+    Dịch vụ suy luận hợp nhất 5 mô hình V2 tinh chỉnh trên 5 Fold thực nghiệm NIMS V2,
+    hỗ trợ đầy đủ mặt nạ trạng thái áp suất (pressure_known_mask) cho khối Gated FiLM.
     """
 
     def __init__(
         self,
         checkpoint_file_path: Path | None = None,
         finetune_dataset_file_path: Path | None = None,
-        oof_results_file_path: Path | None = None,
+        out_of_fold_results_file_path: Path | None = None,
     ) -> None:
         default_checkpoint_path = (
             PROJECT_ROOT_DIRECTORY
             / "data"
             / "final_data"
+            / "v2"
             / "modal_outputs"
-            / "finetuned_5fold_full_dual_stream.pt"
+            / "finetuned_5fold_full_dual_stream_v2.pt"
         )
         default_finetune_dataset_path = (
             PROJECT_ROOT_DIRECTORY
             / "data"
             / "final_data"
+            / "v2"
             / "pt"
-            / "finetune_nims.pt"
+            / "finetune_nims_v2.pt"
         )
-        default_oof_results_path = (
+        default_out_of_fold_results_path = (
             PROJECT_ROOT_DIRECTORY
             / "data"
             / "final_data"
+            / "v2"
             / "modal_outputs"
-            / "full_dual_stream_oof_results.pt"
+            / "full_dual_stream_oof_results_v2.pt"
         )
 
         self.checkpoint_file_path: Path = Path(
-            os.environ.get(
+            operating_system.environ.get(
                 "SUPERCONDUCTOR_CHECKPOINT_PATH",
                 str(checkpoint_file_path or default_checkpoint_path),
             )
         )
         self.finetune_dataset_file_path: Path = Path(
-            os.environ.get(
+            operating_system.environ.get(
                 "SUPERCONDUCTOR_FINETUNE_PT_PATH",
                 str(finetune_dataset_file_path or default_finetune_dataset_path),
             )
         )
-        self.oof_results_file_path: Path = Path(
-            os.environ.get(
+        self.out_of_fold_results_file_path: Path = Path(
+            operating_system.environ.get(
                 "SUPERCONDUCTOR_OOF_RESULTS_PATH",
-                str(oof_results_file_path or default_oof_results_path),
+                str(out_of_fold_results_file_path or default_out_of_fold_results_path),
             )
         )
 
@@ -95,13 +99,21 @@ class SuperconductorEnsembleInferenceService:
             "cuda" if torch.cuda.is_available() else "cpu"
         )
         self.ensemble_models: list[DualStreamSuperconductorNetwork] = []
+        self.model_version: str = "v2"
         self.pretrained_configuration: dict = {}
         self.finetune_configuration: dict = {}
-        self.classification_thresholds: numpy.ndarray = numpy.array(
-            DEFAULT_OPTIMAL_CLASSIFICATION_THRESHOLDS,
+
+        # Mặc định dùng ngưỡng 0.50 vì đạt Record Macro-F1 (0.9115) và Formula Macro-F1 (0.8308) cao nhất ở bản V2
+        self.default_classification_thresholds: numpy.ndarray = numpy.full(
+            len(SUPERCONDUCTOR_CLASS_NAMES),
+            fill_value=DEFAULT_CLASSIFICATION_THRESHOLD,
             dtype=numpy.float32,
         )
-        self.threshold_source_description: str = "default_oof_calibrated_constants"
+        self.out_of_fold_calibrated_thresholds: numpy.ndarray = numpy.array(
+            V2_OUT_OF_FOLD_CLASSIFICATION_THRESHOLDS,
+            dtype=numpy.float32,
+        )
+        self.threshold_source_description: str = "default_threshold_0.50_recommended_v2"
 
         _, normalized_property_tensor = build_element_property_tensors()
         self.element_properties_table: torch.Tensor = normalized_property_tensor.to(
@@ -110,10 +122,10 @@ class SuperconductorEnsembleInferenceService:
         )
 
     def load_artifacts(self) -> None:
-        """Nạp checkpoint 5-Fold, bảng thuộc tính chuẩn hóa và ngưỡng phân loại tối ưu."""
+        """Nạp checkpoint 5-Fold V2, bảng thuộc tính nguyên tố chuẩn hóa và ngưỡng phân loại."""
         if not self.checkpoint_file_path.exists():
             raise FileNotFoundError(
-                f"Không tìm thấy tệp trọng số mô hình tại: {self.checkpoint_file_path}"
+                f"Không tìm thấy tệp trọng số mô hình V2 tại: {self.checkpoint_file_path}"
             )
 
         checkpoint_bundle = torch.load(
@@ -121,6 +133,7 @@ class SuperconductorEnsembleInferenceService:
             map_location="cpu",
             weights_only=False,
         )
+        self.model_version = str(checkpoint_bundle.get("version", "v2"))
         self.pretrained_configuration = checkpoint_bundle["pretrained_configuration"]
         self.finetune_configuration = checkpoint_bundle.get("finetune_configuration", {})
         fold_state_dictionaries = checkpoint_bundle["fold_state_dicts"]
@@ -130,7 +143,7 @@ class SuperconductorEnsembleInferenceService:
             fold_key = f"fold_{fold_index}"
             if fold_key not in fold_state_dictionaries:
                 raise KeyError(
-                    f"Thiếu khóa trọng số '{fold_key}' bên trong tệp checkpoint."
+                    f"Thiếu khóa trọng số '{fold_key}' bên trong tệp checkpoint V2."
                 )
 
             fold_model = DualStreamSuperconductorNetwork(
@@ -162,13 +175,13 @@ class SuperconductorEnsembleInferenceService:
                     "element_properties_normalized"
                 ].to(device=self.compute_device, dtype=torch.float32)
 
-            if self.oof_results_file_path.exists():
-                oof_payload = torch.load(
-                    self.oof_results_file_path,
+            if self.out_of_fold_results_file_path.exists():
+                out_of_fold_payload = torch.load(
+                    self.out_of_fold_results_file_path,
                     map_location="cpu",
                     weights_only=False,
                 )
-                oof_probabilities = oof_payload["out_of_fold_probabilities"]
+                out_of_fold_probabilities = out_of_fold_payload["out_of_fold_probabilities"]
                 labels_multilabel = finetune_payload["labels_multilabel"].numpy()
                 fold_assignments = finetune_payload["folds"].numpy()
 
@@ -176,23 +189,36 @@ class SuperconductorEnsembleInferenceService:
                 for fold_index in range(NUMBER_OF_ENSEMBLE_FOLDS):
                     training_mask = fold_assignments != fold_index
                     fold_optimal_thresholds = find_optimal_classification_thresholds(
-                        validation_probabilities=oof_probabilities[training_mask],
+                        validation_probabilities=out_of_fold_probabilities[training_mask],
                         validation_targets=labels_multilabel[training_mask],
                     )
                     learned_thresholds_per_fold.append(fold_optimal_thresholds)
 
-                self.classification_thresholds = numpy.mean(
+                self.out_of_fold_calibrated_thresholds = numpy.mean(
                     numpy.array(learned_thresholds_per_fold, dtype=numpy.float32),
                     axis=0,
                 )
-                self.threshold_source_description = (
-                    "computed_dynamically_from_out_of_fold_results"
-                )
+
+    def _resolve_active_thresholds(
+        self,
+        custom_threshold_override: float | None,
+        use_out_of_fold_thresholds: bool,
+    ) -> numpy.ndarray:
+        """Chọn bộ ngưỡng cắt phân loại theo ưu tiên: ngưỡng tùy chỉnh > ngưỡng Out-of-Fold > mặc định 0.50."""
+        if custom_threshold_override is not None:
+            return numpy.full(
+                len(SUPERCONDUCTOR_CLASS_NAMES),
+                fill_value=float(custom_threshold_override),
+                dtype=numpy.float32,
+            )
+        if use_out_of_fold_thresholds:
+            return self.out_of_fold_calibrated_thresholds
+        return self.default_classification_thresholds
 
     def _build_family_prediction_summary(
         self,
         mean_probabilities: numpy.ndarray,
-        std_probabilities: numpy.ndarray,
+        standard_deviation_probabilities: numpy.ndarray,
         active_thresholds: numpy.ndarray,
     ) -> tuple[list[str], str, list[dict]]:
         """Tạo danh sách kết quả xác suất cho 12 họ siêu dẫn đã sắp xếp giảm dần."""
@@ -214,7 +240,7 @@ class SuperconductorEnsembleInferenceService:
                     ],
                     "probability": round(probability_value, 4),
                     "probability_std_across_folds": round(
-                        float(std_probabilities[class_index]), 4
+                        float(standard_deviation_probabilities[class_index]), 4
                     ),
                     "optimal_threshold": round(threshold_value, 4),
                     "is_predicted_positive": is_detected,
@@ -234,11 +260,13 @@ class SuperconductorEnsembleInferenceService:
         formula_text: str,
         variables_text: str | None = None,
         applied_pressure_gigapascals: float = 0.0,
+        is_pressure_explicitly_measured: bool = False,
         custom_threshold_override: float | None = None,
+        use_out_of_fold_thresholds: bool = False,
     ) -> dict:
         """
-        Thực hiện dự đoán đa nhiệm cho một công thức hóa học bằng tổ hợp 5 Fold,
-        bao gồm trích xuất ma trận chú ý nguyên tố để giải thích mô hình.
+        Thực hiện dự đoán đa nhiệm cho một công thức hóa học bằng tổ hợp 5 Fold V2,
+        tự động kích hoạt mặt nạ pressure_known_mask khi áp suất > 0 GPa hoặc được xác nhận đo thực nghiệm.
         """
         if len(self.ensemble_models) != NUMBER_OF_ENSEMBLE_FOLDS:
             raise RuntimeError("Mô hình chưa được nạp đầy đủ 5 Fold trước khi suy luận.")
@@ -248,6 +276,9 @@ class SuperconductorEnsembleInferenceService:
                 MINIMUM_PRESSURE_GIGAPASCALS,
                 min(MAXIMUM_PRESSURE_GIGAPASCALS, applied_pressure_gigapascals),
             )
+        )
+        effective_pressure_known = bool(
+            clamped_pressure > 0.0 or is_pressure_explicitly_measured
         )
 
         normalized_fractions = parse_chemical_formula(
@@ -289,6 +320,11 @@ class SuperconductorEnsembleInferenceService:
             device=self.compute_device,
             dtype=torch.float32,
         )
+        pressure_known_mask_tensor = torch.tensor(
+            [effective_pressure_known],
+            device=self.compute_device,
+            dtype=torch.bool,
+        )
 
         fold_probabilities_list: list[numpy.ndarray] = []
         fold_log1p_temperature_list: list[float] = []
@@ -304,6 +340,7 @@ class SuperconductorEnsembleInferenceService:
                     padding_mask=padding_mask_tensor,
                     element_properties_table=self.element_properties_table,
                     applied_pressure_gpa=applied_pressure_tensor,
+                    pressure_known_mask=pressure_known_mask_tensor,
                     return_attention_weights=True,
                 )
 
@@ -351,16 +388,14 @@ class SuperconductorEnsembleInferenceService:
 
         fold_probabilities_matrix = numpy.stack(fold_probabilities_list, axis=0)
         mean_class_probabilities = numpy.mean(fold_probabilities_matrix, axis=0)
-        std_class_probabilities = numpy.std(fold_probabilities_matrix, axis=0)
+        standard_deviation_class_probabilities = numpy.std(
+            fold_probabilities_matrix,
+            axis=0,
+        )
 
-        active_thresholds = (
-            numpy.full(
-                len(SUPERCONDUCTOR_CLASS_NAMES),
-                fill_value=float(custom_threshold_override),
-                dtype=numpy.float32,
-            )
-            if custom_threshold_override is not None
-            else self.classification_thresholds
+        active_thresholds = self._resolve_active_thresholds(
+            custom_threshold_override=custom_threshold_override,
+            use_out_of_fold_thresholds=use_out_of_fold_thresholds,
         )
 
         (
@@ -369,12 +404,14 @@ class SuperconductorEnsembleInferenceService:
             class_predictions_sorted,
         ) = self._build_family_prediction_summary(
             mean_probabilities=mean_class_probabilities,
-            std_probabilities=std_class_probabilities,
+            standard_deviation_probabilities=standard_deviation_class_probabilities,
             active_thresholds=active_thresholds,
         )
 
         mean_temperature_kelvin = float(numpy.mean(fold_temperature_kelvin_list))
-        std_temperature_kelvin = float(numpy.std(fold_temperature_kelvin_list))
+        standard_deviation_temperature_kelvin = float(
+            numpy.std(fold_temperature_kelvin_list)
+        )
         mean_log1p_temperature = float(numpy.mean(fold_log1p_temperature_list))
 
         ensemble_attention_matrix = numpy.mean(
@@ -395,10 +432,12 @@ class SuperconductorEnsembleInferenceService:
         element_symbols_ordered = [str(entry["symbol"]) for entry in element_details]
 
         return {
+            "model_version": self.model_version,
             "input_formula": formula_text,
             "input_variables": variables_text or "",
             "canonical_formula": canonical_formula,
             "applied_pressure_gigapascals": round(clamped_pressure, 3),
+            "pressure_conditioning_active": effective_pressure_known,
             "unique_element_count": valid_element_count,
             "elements": element_details,
             "detected_superconductor_families": detected_families,
@@ -406,7 +445,9 @@ class SuperconductorEnsembleInferenceService:
             "family_predictions": class_predictions_sorted,
             "critical_temperature_prediction": {
                 "predicted_tc_kelvin_mean": round(mean_temperature_kelvin, 2),
-                "predicted_tc_kelvin_std": round(std_temperature_kelvin, 2),
+                "predicted_tc_kelvin_std": round(
+                    standard_deviation_temperature_kelvin, 2
+                ),
                 "predicted_log1p_tc_mean": round(mean_log1p_temperature, 4),
                 "fold_tc_kelvin_values": [
                     round(value, 2) for value in fold_temperature_kelvin_list
@@ -428,10 +469,11 @@ class SuperconductorEnsembleInferenceService:
         self,
         compound_items: list[dict],
         custom_threshold_override: float | None = None,
+        use_out_of_fold_thresholds: bool = False,
     ) -> list[dict]:
         """
         Thực hiện suy luận theo lô tensor (vectorized batch) cho nhiều công thức hóa học
-        để đạt tốc độ cao khi sàng lọc tệp CSV lớn.
+        kèm mặt nạ trạng thái áp suất pressure_known_mask tương ứng với từng bản ghi.
         """
         if len(self.ensemble_models) != NUMBER_OF_ENSEMBLE_FOLDS:
             raise RuntimeError("Mô hình chưa được nạp đầy đủ 5 Fold trước khi suy luận.")
@@ -445,6 +487,7 @@ class SuperconductorEnsembleInferenceService:
         element_fractions_list: list[numpy.ndarray] = []
         padding_mask_list: list[numpy.ndarray] = []
         pressure_list: list[float] = []
+        pressure_known_list: list[bool] = []
 
         for item_index, single_item in enumerate(compound_items):
             formula_text = str(single_item.get("formula", "")).strip()
@@ -456,6 +499,8 @@ class SuperconductorEnsembleInferenceService:
                     min(MAXIMUM_PRESSURE_GIGAPASCALS, raw_pressure),
                 )
             )
+            explicit_flag = bool(single_item.get("is_pressure_explicitly_measured", False))
+            effective_pressure_known = bool(clamped_pressure > 0.0 or explicit_flag)
 
             normalized_fractions = parse_chemical_formula(
                 formula_text=formula_text,
@@ -482,10 +527,12 @@ class SuperconductorEnsembleInferenceService:
             valid_original_indices.append(item_index)
             valid_metadata_list.append(
                 {
+                    "model_version": self.model_version,
                     "input_formula": formula_text,
                     "input_variables": variables_text or "",
                     "canonical_formula": canonical_formula,
                     "applied_pressure_gigapascals": round(clamped_pressure, 3),
+                    "pressure_conditioning_active": effective_pressure_known,
                     "unique_element_count": int((~padding_mask_array).sum()),
                     "elements": element_details,
                 }
@@ -494,6 +541,7 @@ class SuperconductorEnsembleInferenceService:
             element_fractions_list.append(element_fractions_array)
             padding_mask_list.append(padding_mask_array)
             pressure_list.append(clamped_pressure)
+            pressure_known_list.append(effective_pressure_known)
 
         valid_count = len(valid_original_indices)
         if valid_count == 0:
@@ -503,15 +551,11 @@ class SuperconductorEnsembleInferenceService:
         all_element_fractions = numpy.stack(element_fractions_list, axis=0)
         all_padding_masks = numpy.stack(padding_mask_list, axis=0)
         all_pressures = numpy.array(pressure_list, dtype=numpy.float32)
+        all_pressure_known_masks = numpy.array(pressure_known_list, dtype=bool)
 
-        active_thresholds = (
-            numpy.full(
-                len(SUPERCONDUCTOR_CLASS_NAMES),
-                fill_value=float(custom_threshold_override),
-                dtype=numpy.float32,
-            )
-            if custom_threshold_override is not None
-            else self.classification_thresholds
+        active_thresholds = self._resolve_active_thresholds(
+            custom_threshold_override=custom_threshold_override,
+            use_out_of_fold_thresholds=use_out_of_fold_thresholds,
         )
 
         with torch.no_grad():
@@ -538,6 +582,11 @@ class SuperconductorEnsembleInferenceService:
                     device=self.compute_device,
                     dtype=torch.float32,
                 )
+                chunk_pressure_known_tensor = torch.tensor(
+                    all_pressure_known_masks[chunk_start:chunk_end],
+                    device=self.compute_device,
+                    dtype=torch.bool,
+                )
 
                 chunk_fold_probabilities: list[numpy.ndarray] = []
                 chunk_fold_log1p_temperature: list[numpy.ndarray] = []
@@ -550,6 +599,7 @@ class SuperconductorEnsembleInferenceService:
                         padding_mask=chunk_mask_tensor,
                         element_properties_table=self.element_properties_table,
                         applied_pressure_gpa=chunk_pressure_tensor,
+                        pressure_known_mask=chunk_pressure_known_tensor,
                         return_attention_weights=False,
                     )
 
@@ -575,14 +625,17 @@ class SuperconductorEnsembleInferenceService:
 
                 stacked_probabilities = numpy.stack(chunk_fold_probabilities, axis=0)
                 mean_probabilities_chunk = numpy.mean(stacked_probabilities, axis=0)
-                std_probabilities_chunk = numpy.std(stacked_probabilities, axis=0)
+                standard_deviation_probabilities_chunk = numpy.std(
+                    stacked_probabilities,
+                    axis=0,
+                )
 
                 stacked_log1p = numpy.stack(chunk_fold_log1p_temperature, axis=0)
                 mean_log1p_chunk = numpy.mean(stacked_log1p, axis=0)
 
                 stacked_kelvin = numpy.stack(chunk_fold_temperature_kelvin, axis=0)
                 mean_kelvin_chunk = numpy.mean(stacked_kelvin, axis=0)
-                std_kelvin_chunk = numpy.std(stacked_kelvin, axis=0)
+                standard_deviation_kelvin_chunk = numpy.std(stacked_kelvin, axis=0)
 
                 for local_offset in range(chunk_end - chunk_start):
                     global_valid_index = chunk_start + local_offset
@@ -595,7 +648,9 @@ class SuperconductorEnsembleInferenceService:
                         class_predictions_sorted,
                     ) = self._build_family_prediction_summary(
                         mean_probabilities=mean_probabilities_chunk[local_offset],
-                        std_probabilities=std_probabilities_chunk[local_offset],
+                        standard_deviation_probabilities=standard_deviation_probabilities_chunk[
+                            local_offset
+                        ],
                         active_thresholds=active_thresholds,
                     )
 
@@ -609,14 +664,16 @@ class SuperconductorEnsembleInferenceService:
                                 float(mean_kelvin_chunk[local_offset]), 2
                             ),
                             "predicted_tc_kelvin_std": round(
-                                float(std_kelvin_chunk[local_offset]), 2
+                                float(standard_deviation_kelvin_chunk[local_offset]), 2
                             ),
                             "predicted_log1p_tc_mean": round(
                                 float(mean_log1p_chunk[local_offset]), 4
                             ),
                             "fold_tc_kelvin_values": [
-                                round(float(stacked_kelvin[fold_idx, local_offset]), 2)
-                                for fold_idx in range(NUMBER_OF_ENSEMBLE_FOLDS)
+                                round(
+                                    float(stacked_kelvin[fold_index, local_offset]), 2
+                                )
+                                for fold_index in range(NUMBER_OF_ENSEMBLE_FOLDS)
                             ],
                         },
                     }
