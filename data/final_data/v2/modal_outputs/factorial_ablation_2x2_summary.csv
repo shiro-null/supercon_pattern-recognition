@@ -1,0 +1,5 @@
+Bien_The_2x2,Rec_Macro_F1,Form_Macro_F1,Tc_MAE_K,Tc_log1p_RMSE,DeltaP_Phan_Ung_%,DeltaP_Dung_Chieu_%,DeltaP_Pearson_r
+1. No Pretrain | No Delta-P Loss,0.9137,0.8365,14.55,0.9079,68.6,52.11,0.2011
+2. No Pretrain | + Delta-P Loss,0.916,0.8333,15.02,0.9225,90.66,56.18,0.319
+3. + DFT Pretrain | No Delta-P Loss,0.9108,0.8338,14.28,0.9066,70.76,46.11,0.1136
+4. + DFT Pretrain | + Delta-P Loss (Full V2),0.9115,0.8308,15.39,0.9738,88.5,57.59,0.4193
