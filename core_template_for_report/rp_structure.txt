@@ -3,7 +3,7 @@ Cấu trúc thuyết minh (for slide):
 2. Phát biểu bài toán, xác định phạm vi bài toán + cơ sở lý thuyết
 3. Mô tả, khai thác dữ liệu và tiền xử lý
 4. Trích xuất, lựa chọn đặc trưng
-5. Nêu các thí nghiệm đã thực hiện
+5. Nêu các thí nghiệm đã thực hiện, quá trình thực hiện và kết quả đạt được
 - Thí nghiệm 1: Mô tả thí nghiệm 1
 - Thí nghiệm 2: Mô tả thí nghiệm 2
 - Thí nghiệm 3: Mô tả thí nghiệm 3
