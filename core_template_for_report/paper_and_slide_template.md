@@ -146,6 +146,14 @@ $$\tilde{\mathbf{h}} = \mathbf{h} \odot \Big(\mathbf{1} + m \cdot \mathbf{g}(\ma
 
 ### 5. Thiết lập thực nghiệm (Experimental Setup)
 
+- **Tổng quan quy mô thực nghiệm (2 thế hệ V1–V2 | 2 Pretrain DFT + 11 cấu hình 5-Fold = 55 mô hình con):**
+  - Toàn bộ dự án trải qua **2 đời dữ liệu và kiến trúc (V1 $\rightarrow$ V2)** gồm **4 cụm thí nghiệm huấn luyện** và **5 bài kiểm định vật lý**:
+    1. *Tiền huấn luyện DFT (2 lần):* V1 (`pretrained_backbone_b200.pt`) và V2 (`pretrained_backbone_b200_v2.pt` trên dữ liệu ô mạng log đối xứng).
+    2. *Mô hình chính & Ngưỡng cắt (2 cấu hình $\times$ 5 Fold = 10 model con):* Full Dual-Stream V1 và Full Dual-Stream V2 (+ Gated FiLM có mặt nạ $m$ & $\Delta P$ Loss), kèm so sánh ngưỡng `0.50` vs. *Nested OOF*.
+    3. *Đối chứng thành phần kiến trúc (6 cấu hình $\times$ 5 Fold = 30 model con):* 3 biến thể (`Global MLP`, `Element Transformer`, `Dual-Stream`) lặp lại độc lập trên cả V1 và V2.
+    4. *Ma trận đối chứng nhân tố $2 \times 2$ công bằng V2 (3 cấu hình bổ sung $\times$ 5 Fold = 15 model con + dùng lại Full V2):* Tách bạch `DFT Pretrain` $\times$ `Pairwise` $\Delta P$ `Loss` trên cùng siêu tham số.
+    5. *Bộ 5 kiểm định vật lý & ổn định (`verify_model_v2_stability.ipynb`):* Ổn định 5-Fold, độ nhạy áp suất $\Delta P$ (2.035 cặp), bất biến hoán vị (256 chất), đường cong $T_c(P)$ kinh điển và phân tích Top-10 sai số lớn nhất.
+  - *Ghi chú trình bày:* Các bảng số liệu bên dưới báo cáo chi tiết trên thế hệ hoàn chỉnh **V2** (7 cấu hình 5-Fold = 35 model con + 1 Pretrain DFT V2).
 - **Cấu hình siêu tham số:**
   - *Kiến trúc mạng chung:* $d = 256$, $N_L = 6$ tầng Transformer, $H = 8$ đầu chú ý.
   - *Stage 1 — Pretrain DFT (`01_pretrain_b200.ipynb`):* `AdamW` ($\text{lr} = 8 \times 10^{-4}$, weight decay $10^{-2}$), `CosineAnnealingLR`, batch size `1024`, `220` epochs, dropout `0.15` (Val Loss tốt nhất đạt `0.2002`).
@@ -370,9 +378,9 @@ $$\tilde{\mathbf{h}} = \mathbf{h} \odot \Big(\mathbf{1} + m \cdot \mathbf{g}(\ma
 - **Trên slide:**
   - **Stage 1 — Pretrain DFT (54.816 chất, 220 epochs):** Smooth-L1 5 thuộc tính lượng tử + **Masked Element Modeling** (Val Loss `0.2002` trong **172s** trên B200).
   - **Stage 2 — Fine-tune 5-Fold NIMS (120 epochs):** $\mathcal{L}_{\text{cls}} + 0.35\mathcal{L}_{T_c} + 0.50\mathcal{L}_{\Delta P}$, trọng số chống học tủ $w_n \propto 1/\sqrt{N(c_n)}$, tốc độ học nhánh áp suất $\times 2.0$.
-  - **Hiệu năng NVIDIA B200 (BF16 Tensor Core):** Nạp trọn bộ tensor lên VRAM, chạy tổng cộng **>35 chu trình huấn luyện Fold** (Pretrain + Main + Architecture Ablation + $2 \times 2$ Factorial) với tổng chi phí chỉ **\$7.06 USD**.
+  - **Hiệu năng NVIDIA B200 (BF16 Tensor Core):** Nạp trọn bộ tensor lên VRAM, chạy trọn vẹn **2 đời V1–V2 (2 lần Pretrain DFT + 11 cấu hình 5-Fold = 55 model con)** qua 4 cụm thí nghiệm với tổng chi phí chỉ **\$7.06 USD**.
 
-### Slide 11 — Kết quả Phần 1: Đối chứng Thành phần Kiến trúc (Vi mô vs. Vĩ mô)
+### Slide 11 — Thí nghiệm 1: Đối chứng Thành phần Kiến trúc (Vi mô vs. Vĩ mô)
 - **Trên slide:**
   - **Bảng đối chứng 3 luồng kiến trúc (5-Fold GroupKFold, ngưỡng 0.50):**
     - `1. Global Composition MLP`: Rec Macro-F1 `0.8734` | **Form Macro-F1 `0.7747`** | $T_c$ MAE `15.73 K`
@@ -380,7 +388,7 @@ $$\tilde{\mathbf{h}} = \mathbf{h} \odot \Big(\mathbf{1} + m \cdot \mathbf{g}(\ma
     - `3. Dual-Stream Network`: **Rec Macro-F1 `0.9182`** | **Form Macro-F1 `0.8379`** | **RMSE `0.9008`** | **$T_c$ MAE `14.17 K`**
   - **Thông điệp:** Tương tác cặp nguyên tố qua Self-Attention tạo bước nhảy quyết định (+6% Formula F1, -1.56 K MAE); gộp hai luồng đạt biểu diễn hóa học tối ưu nhất.
 
-### Slide 12 — Kết quả Phần 2: Ma trận Đối chứng Nhân tố $2 \times 2$ Công bằng
+### Slide 12 — Thí nghiệm 2: Ma trận Đối chứng Nhân tố $2 \times 2$ Công bằng
 - **Trên slide:**
   - **Đồng nhất tuyệt đối siêu tham số (`batch=512, 120 epochs, lr=4e-4`):**
     | Tổ hợp $2 \times 2$ (`Dual-Stream`) | Form Macro-F1 | $T_c$ MAE (K) | Đúng chiều $\Delta P$ | Pearson $r(\Delta T_c)$ |
@@ -400,7 +408,7 @@ $$\tilde{\mathbf{h}} = \mathbf{h} \odot \Big(\mathbf{1} + m \cdot \mathbf{g}(\ma
   - **Nhóm dẫn đầu (Record F1 > 0.96):** `Borides` (**`0.9806`**), `Iron-pnictides` (**`0.9616`**), `Pnictides` (**`0.9611`**).
   - **Nhóm khó nhất:** `Cuprates` (`0.7759` Record / `0.7554` Formula) do nằm lồng 100% trong `Oxides` và biến thiên oxy $\text{O}_{7-\delta}$.
 
-### Slide 14 — Kiểm chứng Vật lý: Bất biến Hoán vị & Vật liệu Kinh điển
+### Slide 14 — Thí nghiệm 3: Bộ 5 Kiểm định Vật lý & Bất biến Hoán vị
 - **Trên slide:**
   - **Bất biến hoán vị (256 chất xáo trộn):** Sai lệch tối đa **`1.5 × 10⁻⁷`** xác suất & **`9.5 × 10⁻⁷`** $\ln(1+T_c)$ (**Pass tuyệt đối**).
   - **Dự đoán chính xác các chất kinh điển ở nền áp suất thường ($m = 0$):**
