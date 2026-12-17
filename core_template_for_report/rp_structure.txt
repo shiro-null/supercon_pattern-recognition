@@ -1,0 +1,10 @@
+Cấu trúc thuyết minh (for slide):
+1. Mục tiêu nghiên cứu
+2. Phát biểu bài toán
+3. Nêu các thí nghiệm đã thực hiện
+- Thí nghiệm 1: Mô tả thí nghiệm 1
+- Thí nghiệm 2: Mô tả thí nghiệm 2
+- Thí nghiệm 3: Mô tả thí nghiệm 3
+4. Kết quả và phân tích
+5. Thách thức và khó khăn gặp phải
+6. Kết luận và hướng phát triển
