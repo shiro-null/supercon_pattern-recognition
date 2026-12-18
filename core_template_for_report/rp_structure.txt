@@ -9,3 +9,19 @@ Cấu trúc thuyết minh (for slide):
 - Thí nghiệm 3: Mô tả thí nghiệm 3
 6. Đánh giá, phân tích lỗi và so sánh 
 7. Kết luận, hạn chế và hướng phát triển
+Cấu trúc paper (theo yêu cầu của thầy): 
+1. Phát biểu bài toán
+2. Thiết kế giải pháp
+- Chọn dataset ?
+- Thiết kế xây dựng mô hình ?
+- Công nghệ sử dụng ?
+3. Kết quả các thử nghiệm xây dựng mô hình(3 thử nghiệm tối thiểu)
+- Thử nghiệm 1 (các bước cơ bản cho thử nghiệm 1)
+- Thử nghiệm 2
+- Thử nghiệm 3
+---> Đánh giá 3 thử nghiệm đưa ra thử nghiệm sẽ dùng để làm sản phẩm
+4. Kết quả của sản phẩm
+- Màn hình ứng dụng web
+- Một số endpoint
+5. Hạn chế và hướng phát triển
+Chú ý: Không có viết mã nguồn vào báo cáo nếu có chỉ vài câu lệnh quan trọng chứ không full mã nguồn
