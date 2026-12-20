@@ -1,5 +1,5 @@
 Cấu trúc thuyết minh (for slide):
-1. Mục tiêu nghiên cứu
+1. Bối cảnh và mục tiêu nghiên cứu
 2. Phát biểu bài toán, xác định phạm vi bài toán + cơ sở lý thuyết
 3. Mô tả, khai thác dữ liệu và tiền xử lý
 4. Trích xuất, lựa chọn đặc trưng
@@ -7,6 +7,7 @@ Cấu trúc thuyết minh (for slide):
 - Thí nghiệm 1: Mô tả thí nghiệm 1
 - Thí nghiệm 2: Mô tả thí nghiệm 2
 - Thí nghiệm 3: Mô tả thí nghiệm 3
+--> Đánh giá 3 thử nghiệm đưa ra thử nghiệm sẽ dùng để làm sản phẩm
 6. Đánh giá, phân tích lỗi và so sánh 
 7. Kết luận, hạn chế và hướng phát triển
 Cấu trúc paper (theo yêu cầu của thầy): 
