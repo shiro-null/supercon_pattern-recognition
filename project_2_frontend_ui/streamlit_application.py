@@ -667,7 +667,7 @@ def render_single_prediction_tab(
         )[["Họ siêu dẫn", "Xác suất", "Ngưỡng cắt", "Nhận dạng"]]
         streamlit.dataframe(
             family_dataframe,
-            width="stretch",
+            use_container_width=True,
             hide_index=True,
             height=225,
         )
@@ -691,7 +691,7 @@ def render_single_prediction_tab(
         )
         streamlit.dataframe(
             element_dataframe,
-            width="stretch",
+            use_container_width=True,
             hide_index=True,
         )
         streamlit.caption(
