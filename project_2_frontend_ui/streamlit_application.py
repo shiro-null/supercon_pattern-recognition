@@ -7,6 +7,8 @@ Giao tiếp hoàn toàn với máy chủ suy luận FastAPI qua giao thức HTTP
 
 import io as input_output
 import matplotlib.pyplot as matplotlib_pyplot
+from matplotlib.axes import Axes
+from matplotlib.figure import Figure
 import numpy
 import pandas
 import requests
@@ -229,8 +231,8 @@ def request_batch_prediction(
 
 
 def apply_dark_scientific_chart_style(
-    figure: matplotlib_pyplot.Figure,
-    axis: matplotlib_pyplot.Axes,
+    figure: Figure,
+    axis: Axes,
 ) -> None:
     """Áp dụng bảng màu nền tối dịu mắt, tương phản cao cho biểu đồ Matplotlib."""
     figure.patch.set_facecolor(CHART_FIGURE_BACKGROUND_COLOR)
@@ -245,7 +247,7 @@ def apply_dark_scientific_chart_style(
     axis.spines["right"].set_visible(False)
 
 
-def render_family_probability_chart(family_predictions: list[dict]) -> matplotlib_pyplot.Figure:
+def render_family_probability_chart(family_predictions: list[dict]) -> Figure:
     """Vẽ biểu đồ thanh ngang xác suất dự đoán 12 họ siêu dẫn kèm vạch ngưỡng cắt."""
     ordered_records = list(reversed(family_predictions))
     class_names = [record["class_name"] for record in ordered_records]
@@ -319,7 +321,7 @@ def render_element_attention_heatmap(
     element_symbols: list[str],
     attention_matrix: list[list[float]],
     canonical_formula: str,
-) -> matplotlib_pyplot.Figure:
+) -> Figure:
     """Vẽ bản đồ nhiệt ma trận tự chú ý giữa các cặp nguyên tố ở tầng Transformer cuối."""
     matrix_array = numpy.array(attention_matrix, dtype=numpy.float32)
     element_count = len(element_symbols)
@@ -378,7 +380,7 @@ def render_element_attention_heatmap(
 def render_fold_temperature_chart(
     fold_temperature_values: list[float],
     mean_temperature_kelvin: float,
-) -> matplotlib_pyplot.Figure:
+) -> Figure:
     """Vẽ biểu đồ so sánh dự đoán nhiệt độ tới hạn Tc giữa 5 Fold độc lập."""
     fold_labels = [f"Fold {index}" for index in range(len(fold_temperature_values))]
     figure, axis = matplotlib_pyplot.subplots(figsize=(5.3, 3.6))
@@ -559,6 +561,9 @@ def render_single_prediction_tab(
         )
 
     if submit_button:
+        formula_text = formula_text or ""
+        variables_text = variables_text or ""
+
         streamlit.session_state["formula_input_value"] = formula_text
         streamlit.session_state["variables_input_value"] = variables_text
         streamlit.session_state["pressure_input_value"] = applied_pressure_gigapascals
@@ -986,7 +991,12 @@ def render_batch_screening_tab(
         else:
             preview_dataframe = results_dataframe
 
-        streamlit.dataframe(preview_dataframe, width="stretch", hide_index=True)
+        streamlit.dataframe(
+            preview_dataframe, 
+            use_container_width=True, 
+            hide_index=True,
+            height=420
+        )
 
         comma_separated_values_buffer = input_output.StringIO()
         results_dataframe.to_csv(comma_separated_values_buffer, index=False)
@@ -1070,7 +1080,13 @@ def render_architecture_overview_tab(backend_base_address: str) -> None:
         ]
     )
     streamlit.markdown("**Bảng tổng hợp kết quả đánh giá chéo 5-Fold trên tập NIMS SuperCon2 V2:**")
-    streamlit.dataframe(benchmark_dataframe, width="stretch", hide_index=True)
+    streamlit.dataframe(
+        benchmark_dataframe,
+        use_container_width=True,
+        hide_index=True,
+        width=900,
+        height=240
+    )
 
     metadata_payload = fetch_backend_metadata(backend_base_address)
     if metadata_payload is not None:
